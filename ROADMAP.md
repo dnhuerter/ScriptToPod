@@ -11,21 +11,23 @@ Status: December 2026. Order reflects priority.
 - Clips in the script: drag passages or whole files in, play, cut words, adjust both edges of a cut with preview.
 
 ## Next
-0. **Field test with a real episode.** Make one possible podcast end to end: script, recordings,
+1. **Smoother clips.** Writing around clips must feel effortless: caret before and after a clip,
+   Enter, Backspace, new paragraphs, selecting across clips.
+2. **Field test with a real episode.** Make one possible podcast end to end: script, recordings,
    local transcription, clips, listening, export. Note everything that gets in the way.
-1. **Rough cut for the audio editor (AAF).** Export the script's clips as AAF (and multitrack WAV)
+3. **Rough cut for the audio editor (AAF).** Export the script's clips as AAF (and multitrack WAV)
    so the audio editor starts in their DAW from a rough cut with every passage already placed and
    trimmed. Checks for duplicate clips and for drift between tracks. Plus a simple WAV render of
    the whole rough cut.
-2. **Speaker names.** Group voices automatically after transcription and name them from file
+4. **Speaker names.** Group voices automatically after transcription and name them from file
    metadata, the script's roles (`MOD:`, `Host:` …) and the conversation ("I'm …", "Thanks, …").
    Names show in clips and are easy to correct.
-3. **Semantic search.** Find a moment by what it means, not only by its words, also across
+5. **Semantic search.** Find a moment by what it means, not only by its words, also across
    languages.
-4. **Writing like in Word.** Clean page and line breaks for long scripts, and word-processor
+6. **Writing like in Word.** Clean page and line breaks for long scripts, and word-processor
    behaviour that feels natural: paragraphs, lists, tabs, page view, keyboard habits.
-5. **Import from public media links.** Paste a link, get the audio and its transcript.
-6. **Clean rewrite of the clip and audio code.** Rebuild clips, playback and cut editing from a
+7. **Import from public media links.** Paste a link, get the audio and its transcript.
+8. **Clean rewrite of the clip and audio code.** Rebuild clips, playback and cut editing from a
    written behaviour spec, with tests before and after, so nothing gets lost.
 
 ## Later
