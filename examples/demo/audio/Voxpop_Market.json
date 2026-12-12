@@ -1,0 +1,268 @@
+{
+ "text": "I noticed it in the kitchen. The radio was on, and then there was only static. My dad thought it was the end of the world. I thought it was a power cut. We all went outside. Neighbours I had never met were standing in the street.",
+ "language": "en",
+ "segments": [
+  {
+   "id": 0,
+   "start": 0.4,
+   "end": 5.377,
+   "text": " I noticed it in the kitchen. The radio was on, and then there was only static.",
+   "speaker": "Ruth",
+   "words": [
+    {
+     "word": " I",
+     "start": 0.4,
+     "end": 0.557
+    },
+    {
+     "word": " noticed",
+     "start": 0.557,
+     "end": 1.029
+    },
+    {
+     "word": " it",
+     "start": 1.029,
+     "end": 1.238
+    },
+    {
+     "word": " in",
+     "start": 1.238,
+     "end": 1.448
+    },
+    {
+     "word": " the",
+     "start": 1.448,
+     "end": 1.71
+    },
+    {
+     "word": " kitchen.",
+     "start": 1.71,
+     "end": 2.234
+    },
+    {
+     "word": " The",
+     "start": 2.234,
+     "end": 2.495
+    },
+    {
+     "word": " radio",
+     "start": 2.495,
+     "end": 2.862
+    },
+    {
+     "word": " was",
+     "start": 2.862,
+     "end": 3.124
+    },
+    {
+     "word": " on,",
+     "start": 3.124,
+     "end": 3.386
+    },
+    {
+     "word": " and",
+     "start": 3.386,
+     "end": 3.648
+    },
+    {
+     "word": " then",
+     "start": 3.648,
+     "end": 3.962
+    },
+    {
+     "word": " there",
+     "start": 3.962,
+     "end": 4.329
+    },
+    {
+     "word": " was",
+     "start": 4.329,
+     "end": 4.591
+    },
+    {
+     "word": " only",
+     "start": 4.591,
+     "end": 4.905
+    },
+    {
+     "word": " static.",
+     "start": 4.905,
+     "end": 5.377
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "start": 5.927,
+   "end": 9.797,
+   "text": " My dad thought it was the end of the world. I thought it was a power cut.",
+   "speaker": "Leo",
+   "words": [
+    {
+     "word": " My",
+     "start": 5.927,
+     "end": 6.097
+    },
+    {
+     "word": " dad",
+     "start": 6.097,
+     "end": 6.309
+    },
+    {
+     "word": " thought",
+     "start": 6.309,
+     "end": 6.692
+    },
+    {
+     "word": " it",
+     "start": 6.692,
+     "end": 6.862
+    },
+    {
+     "word": " was",
+     "start": 6.862,
+     "end": 7.075
+    },
+    {
+     "word": " the",
+     "start": 7.075,
+     "end": 7.288
+    },
+    {
+     "word": " end",
+     "start": 7.288,
+     "end": 7.5
+    },
+    {
+     "word": " of",
+     "start": 7.5,
+     "end": 7.67
+    },
+    {
+     "word": " the",
+     "start": 7.67,
+     "end": 7.883
+    },
+    {
+     "word": " world.",
+     "start": 7.883,
+     "end": 8.223
+    },
+    {
+     "word": " I",
+     "start": 8.223,
+     "end": 8.351
+    },
+    {
+     "word": " thought",
+     "start": 8.351,
+     "end": 8.734
+    },
+    {
+     "word": " it",
+     "start": 8.734,
+     "end": 8.904
+    },
+    {
+     "word": " was",
+     "start": 8.904,
+     "end": 9.116
+    },
+    {
+     "word": " a",
+     "start": 9.116,
+     "end": 9.244
+    },
+    {
+     "word": " power",
+     "start": 9.244,
+     "end": 9.542
+    },
+    {
+     "word": " cut.",
+     "start": 9.542,
+     "end": 9.797
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "start": 10.347,
+   "end": 14.578,
+   "text": " We all went outside. Neighbours I had never met were standing in the street.",
+   "speaker": "Ruth",
+   "words": [
+    {
+     "word": " We",
+     "start": 10.347,
+     "end": 10.533
+    },
+    {
+     "word": " all",
+     "start": 10.533,
+     "end": 10.765
+    },
+    {
+     "word": " went",
+     "start": 10.765,
+     "end": 11.044
+    },
+    {
+     "word": " outside.",
+     "start": 11.044,
+     "end": 11.509
+    },
+    {
+     "word": " Neighbours",
+     "start": 11.509,
+     "end": 12.067
+    },
+    {
+     "word": " I",
+     "start": 12.067,
+     "end": 12.207
+    },
+    {
+     "word": " had",
+     "start": 12.207,
+     "end": 12.439
+    },
+    {
+     "word": " never",
+     "start": 12.439,
+     "end": 12.765
+    },
+    {
+     "word": " met",
+     "start": 12.765,
+     "end": 12.997
+    },
+    {
+     "word": " were",
+     "start": 12.997,
+     "end": 13.276
+    },
+    {
+     "word": " standing",
+     "start": 13.276,
+     "end": 13.741
+    },
+    {
+     "word": " in",
+     "start": 13.741,
+     "end": 13.927
+    },
+    {
+     "word": " the",
+     "start": 13.927,
+     "end": 14.159
+    },
+    {
+     "word": " street.",
+     "start": 14.159,
+     "end": 14.578
+    }
+   ]
+  }
+ ]
+}

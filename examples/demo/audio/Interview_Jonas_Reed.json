@@ -1,0 +1,459 @@
+{
+ "text": "Jonas, you ran the night shift at the station for almost twenty years. Nineteen, to be exact. I knew every hum of that building. So what happened on the night the signal went quiet? At two in the morning the transmitter just stopped. No alarm, no warning. Nothing. I walked up to the roof with a torch, and the whole valley was dark. Were you scared? Honestly? No. It was the most peaceful silence I have ever heard.",
+ "language": "en",
+ "segments": [
+  {
+   "id": 0,
+   "start": 0.4,
+   "end": 4.587,
+   "text": " Jonas, you ran the night shift at the station for almost twenty years.",
+   "speaker": "Maya",
+   "words": [
+    {
+     "word": " Jonas,",
+     "start": 0.4,
+     "end": 0.799
+    },
+    {
+     "word": " you",
+     "start": 0.799,
+     "end": 1.048
+    },
+    {
+     "word": " ran",
+     "start": 1.048,
+     "end": 1.297
+    },
+    {
+     "word": " the",
+     "start": 1.297,
+     "end": 1.546
+    },
+    {
+     "word": " night",
+     "start": 1.546,
+     "end": 1.895
+    },
+    {
+     "word": " shift",
+     "start": 1.895,
+     "end": 2.244
+    },
+    {
+     "word": " at",
+     "start": 2.244,
+     "end": 2.444
+    },
+    {
+     "word": " the",
+     "start": 2.444,
+     "end": 2.693
+    },
+    {
+     "word": " station",
+     "start": 2.693,
+     "end": 3.142
+    },
+    {
+     "word": " for",
+     "start": 3.142,
+     "end": 3.391
+    },
+    {
+     "word": " almost",
+     "start": 3.391,
+     "end": 3.79
+    },
+    {
+     "word": " twenty",
+     "start": 3.79,
+     "end": 4.188
+    },
+    {
+     "word": " years.",
+     "start": 4.188,
+     "end": 4.587
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "start": 5.137,
+   "end": 8.996,
+   "text": " Nineteen, to be exact. I knew every hum of that building.",
+   "speaker": "Jonas",
+   "words": [
+    {
+     "word": " Nineteen,",
+     "start": 5.137,
+     "end": 5.752
+    },
+    {
+     "word": " to",
+     "start": 5.752,
+     "end": 5.976
+    },
+    {
+     "word": " be",
+     "start": 5.976,
+     "end": 6.199
+    },
+    {
+     "word": " exact.",
+     "start": 6.199,
+     "end": 6.647
+    },
+    {
+     "word": " I",
+     "start": 6.647,
+     "end": 6.815
+    },
+    {
+     "word": " knew",
+     "start": 6.815,
+     "end": 7.15
+    },
+    {
+     "word": " every",
+     "start": 7.15,
+     "end": 7.542
+    },
+    {
+     "word": " hum",
+     "start": 7.542,
+     "end": 7.821
+    },
+    {
+     "word": " of",
+     "start": 7.821,
+     "end": 8.045
+    },
+    {
+     "word": " that",
+     "start": 8.045,
+     "end": 8.38
+    },
+    {
+     "word": " building.",
+     "start": 8.38,
+     "end": 8.996
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "start": 9.545,
+   "end": 12.275,
+   "text": " So what happened on the night the signal went quiet?",
+   "speaker": "Maya",
+   "words": [
+    {
+     "word": " So",
+     "start": 9.545,
+     "end": 9.719
+    },
+    {
+     "word": " what",
+     "start": 9.719,
+     "end": 9.979
+    },
+    {
+     "word": " happened",
+     "start": 9.979,
+     "end": 10.412
+    },
+    {
+     "word": " on",
+     "start": 10.412,
+     "end": 10.585
+    },
+    {
+     "word": " the",
+     "start": 10.585,
+     "end": 10.802
+    },
+    {
+     "word": " night",
+     "start": 10.802,
+     "end": 11.105
+    },
+    {
+     "word": " the",
+     "start": 11.105,
+     "end": 11.322
+    },
+    {
+     "word": " signal",
+     "start": 11.322,
+     "end": 11.669
+    },
+    {
+     "word": " went",
+     "start": 11.669,
+     "end": 11.929
+    },
+    {
+     "word": " quiet?",
+     "start": 11.929,
+     "end": 12.275
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "start": 12.825,
+   "end": 18.218,
+   "text": " At two in the morning the transmitter just stopped. No alarm, no warning. Nothing.",
+   "speaker": "Jonas",
+   "words": [
+    {
+     "word": " At",
+     "start": 12.825,
+     "end": 13.048
+    },
+    {
+     "word": " two",
+     "start": 13.048,
+     "end": 13.325
+    },
+    {
+     "word": " in",
+     "start": 13.325,
+     "end": 13.548
+    },
+    {
+     "word": " the",
+     "start": 13.548,
+     "end": 13.826
+    },
+    {
+     "word": " morning",
+     "start": 13.826,
+     "end": 14.326
+    },
+    {
+     "word": " the",
+     "start": 14.326,
+     "end": 14.604
+    },
+    {
+     "word": " transmitter",
+     "start": 14.604,
+     "end": 15.327
+    },
+    {
+     "word": " just",
+     "start": 15.327,
+     "end": 15.661
+    },
+    {
+     "word": " stopped.",
+     "start": 15.661,
+     "end": 16.217
+    },
+    {
+     "word": " No",
+     "start": 16.217,
+     "end": 16.439
+    },
+    {
+     "word": " alarm,",
+     "start": 16.439,
+     "end": 16.884
+    },
+    {
+     "word": " no",
+     "start": 16.884,
+     "end": 17.106
+    },
+    {
+     "word": " warning.",
+     "start": 17.106,
+     "end": 17.662
+    },
+    {
+     "word": " Nothing.",
+     "start": 17.662,
+     "end": 18.218
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "start": 18.768,
+   "end": 22.438,
+   "text": " I walked up to the roof with a torch, and the whole valley was dark.",
+   "speaker": "Jonas",
+   "words": [
+    {
+     "word": " I",
+     "start": 18.768,
+     "end": 18.899
+    },
+    {
+     "word": " walked",
+     "start": 18.899,
+     "end": 19.249
+    },
+    {
+     "word": " up",
+     "start": 19.249,
+     "end": 19.423
+    },
+    {
+     "word": " to",
+     "start": 19.423,
+     "end": 19.598
+    },
+    {
+     "word": " the",
+     "start": 19.598,
+     "end": 19.817
+    },
+    {
+     "word": " roof",
+     "start": 19.817,
+     "end": 20.079
+    },
+    {
+     "word": " with",
+     "start": 20.079,
+     "end": 20.341
+    },
+    {
+     "word": " a",
+     "start": 20.341,
+     "end": 20.472
+    },
+    {
+     "word": " torch,",
+     "start": 20.472,
+     "end": 20.822
+    },
+    {
+     "word": " and",
+     "start": 20.822,
+     "end": 21.04
+    },
+    {
+     "word": " the",
+     "start": 21.04,
+     "end": 21.258
+    },
+    {
+     "word": " whole",
+     "start": 21.258,
+     "end": 21.564
+    },
+    {
+     "word": " valley",
+     "start": 21.564,
+     "end": 21.914
+    },
+    {
+     "word": " was",
+     "start": 21.914,
+     "end": 22.132
+    },
+    {
+     "word": " dark.",
+     "start": 22.132,
+     "end": 22.438
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "start": 22.988,
+   "end": 23.772,
+   "text": " Were you scared?",
+   "speaker": "Maya",
+   "words": [
+    {
+     "word": " Were",
+     "start": 22.988,
+     "end": 23.223
+    },
+    {
+     "word": " you",
+     "start": 23.223,
+     "end": 23.419
+    },
+    {
+     "word": " scared?",
+     "start": 23.419,
+     "end": 23.772
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "start": 24.322,
+   "end": 28.692,
+   "text": " Honestly? No. It was the most peaceful silence I have ever heard.",
+   "speaker": "Jonas",
+   "words": [
+    {
+     "word": " Honestly?",
+     "start": 24.322,
+     "end": 24.938
+    },
+    {
+     "word": " No.",
+     "start": 24.938,
+     "end": 25.218
+    },
+    {
+     "word": " It",
+     "start": 25.218,
+     "end": 25.443
+    },
+    {
+     "word": " was",
+     "start": 25.443,
+     "end": 25.723
+    },
+    {
+     "word": " the",
+     "start": 25.723,
+     "end": 26.003
+    },
+    {
+     "word": " most",
+     "start": 26.003,
+     "end": 26.339
+    },
+    {
+     "word": " peaceful",
+     "start": 26.339,
+     "end": 26.899
+    },
+    {
+     "word": " silence",
+     "start": 26.899,
+     "end": 27.403
+    },
+    {
+     "word": " I",
+     "start": 27.403,
+     "end": 27.571
+    },
+    {
+     "word": " have",
+     "start": 27.571,
+     "end": 27.908
+    },
+    {
+     "word": " ever",
+     "start": 27.908,
+     "end": 28.244
+    },
+    {
+     "word": " heard.",
+     "start": 28.244,
+     "end": 28.692
+    }
+   ]
+  }
+ ]
+}

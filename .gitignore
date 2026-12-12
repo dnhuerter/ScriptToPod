@@ -30,3 +30,7 @@ screenshot-*.png
 .env
 .env.*
 *.log
+
+# placeholder pictures with unclear rights (see CREDITS.md)
+assets/scans/
+!examples/demo/audio/*.wav

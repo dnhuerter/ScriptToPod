@@ -1,6 +1,7 @@
 // Script import: DOCX, Markdown, TXT, HTML -> clean HTML for the editor.
 import mammoth from "mammoth";
 import { marked } from "marked";
+import { health, type Recording } from "./api";
 
 export interface Imported {
   title: string;
@@ -43,7 +44,7 @@ export async function importFile(file: File): Promise<Imported> {
   } else {
     throw new Error(`Unsupported file type: .${ext || "?"} (use .docx, .md or .txt)`);
   }
-  return normalize(html, baseName(file.name) || "Untitled script");
+  return normalize(await audioMarks(html), baseName(file.name) || "Untitled script");
 }
 
 /**
@@ -73,4 +74,43 @@ function normalize(html: string, fallback: string): Imported {
     }
   }
   return { title, html: body.innerHTML };
+}
+
+/**
+ * Audio marks in an imported script become pills:  [[audio: path/to/file.wav @ 12.5-19.8]]
+ * A relative path is taken from the ScriptToPod folder (e.g. the example episode).
+ * Without the local service, or if the recording is missing, the mark stays as text.
+ */
+const AUDIO_MARK = /\[\[audio:\s*([^@\]]+?)\s*@\s*([\d.:]+)\s*[-–]\s*([\d.:]+)\s*\]\]/g;
+
+function seconds(t: string) {
+  return t.split(":").reduce((a, v) => a * 60 + Number(v), 0);
+}
+
+async function audioMarks(html: string): Promise<string> {
+  const found = [...html.matchAll(AUDIO_MARK)];
+  if (!found.length || !health) return html;
+  const home = health.home || "";
+  const recs = new Map<string, Recording | null>();
+  let out = html;
+  for (const m of found) {
+    const raw = m[1].replace(/&amp;/g, "&").trim();
+    const path = raw.startsWith("/") || raw.startsWith("~") || !home ? raw : `${home}/${raw}`;
+    if (!recs.has(path))
+      recs.set(path, await fetch(`/api/recording?path=${encodeURIComponent(path)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    const rec = recs.get(path);
+    if (!rec) continue;
+    const start = seconds(m[2]), end = seconds(m[3]);
+    const words = (rec.transcript?.words || []).filter((w) => w[2] > start && w[1] < end);
+    const spks = new Set(words.map((w) => w[3]).filter(Boolean));
+    const attrs = {
+      source: rec.path, name: rec.name, start, end,
+      text: words.map((w) => w[0]).join(" ") || "♪ " + rec.name,
+      speaker: spks.size === 1 ? [...spks][0] : null,
+      segments: null,
+      meta: { id: Math.random().toString(36).slice(2, 10) },
+    };
+    out = out.replace(m[0], `<span data-clip="${esc(JSON.stringify(attrs))}" class="clip">${esc(attrs.text)}</span>`);
+  }
+  return out;
 }

@@ -1,4 +1,5 @@
 // Audio pill NodeView: a clip of a recording shown as an inline pill in the script.
+import { speakerColor } from "./tiles";
 // Click to open the cut panel (waveform, scrubbing, edges), drag to move, Space to play.
 import { closeHistory } from "@tiptap/pm/history";
 import { NodeSelection } from "@tiptap/pm/state";
@@ -26,7 +27,6 @@ export function validClip(a: any) {
   );
 }
 
-const SPEAKER_HUES = [18, 215, 170, 40, 330, 265];
 
 function withParts(a: any, ps: Part[], words: PillWord[]) {
   return {
@@ -128,6 +128,12 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
   function render() {
     const a = current();
     dom.dataset.block = a.meta?.id || "";
+    // the pill takes its speaker's colour: the clip's own speaker, else the one speaker of its words
+    const inClip = words.filter((w) => parts(a).some((p) => w.end > p.start && w.start < p.end) && w.speaker);
+    const spks = new Set(inClip.map((w) => w.speaker));
+    const spk = a.speaker || (spks.size === 1 ? [...spks][0] : null);
+    if (spk) dom.style.setProperty("--spk", speakerColor(spk)!);
+    else dom.style.removeProperty("--spk");
     const label = q(".pillLabel");
     label.replaceChildren();
     dom.querySelector(".audioSeekCaret")?.remove();
@@ -165,7 +171,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
       const markSpeaker = (element: HTMLElement) => {
         if (!speaker) return;
         element.dataset.speaker = String(w.speaker ?? speaker);
-        element.style.setProperty("--speaker-hue", String(SPEAKER_HUES[w.speakerColor ?? 0]));
+        element.style.setProperty("--spk", speakerColor(w.speaker ?? speaker)!);
       };
       const changed = speaker !== lastSpeaker,
         elapsed = paragraphStart < 0 ? 0 : w.start - paragraphStart;

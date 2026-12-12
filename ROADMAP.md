@@ -25,5 +25,8 @@ Status: December 2026. Order reflects priority.
 - Suggesting mode for script feedback.
 - Automatic loudness levelling.
 - Matching script quotes against existing recordings.
-- Clean page breaks for long scripts.
+- Clean page and line breaks for long scripts, and word-processor behaviour that feels natural
+  (like Word: paragraphs, lists, tabs, page view, keyboard habits).
+- Two monitors: detach the recordings browser into its own window, so recordings sit on one
+  screen and the script on the other (both stay in sync: drag clips across, playhead, selection).
 - Cloud folders (Google Drive, Dropbox) last.

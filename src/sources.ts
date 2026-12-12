@@ -3,6 +3,7 @@
 import type { Editor } from "@tiptap/core";
 import { api, detect, health, hms, type QueueStatus, type Listing, type Marker, type Recording, type Word } from "./api";
 import { speakerLabel, type ClipAttrs } from "./clip";
+import { folderMark, recordingMark, scan, photo, glyph, speakerColor } from "./tiles";
 import { beginClipDrag } from "./pill";
 import { uid, type SourcesView, type State } from "./store";
 
@@ -30,7 +31,7 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = docum
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const pad = (n: number) => String(n).padStart(2, "0");
 const CHUNK = 24; // paragraphs per virtual chunk
-const SPEAKER_COLORS = ["#c96442", "#2f4f7f", "#398d80", "#b0812b", "#8b3e60", "#6c56a8"];
+
 
 let o: Opts;
 let view: SourcesView;
@@ -62,8 +63,8 @@ export function initSources(opts: Opts) {
       <header class="srcHead">
         <div class="crumbs" id="srcCrumbs"></div>
         <div class="srcHeadActions">
-          <button class="iconBtn" id="srcFull" title="Full view (⇧⌘J)" aria-label="Toggle full view"><svg viewBox="0 0 20 20"><path d="M12 3.5h4.5V8M8 16.5H3.5V12M16.5 3.5 11 9M3.5 16.5 9 11"/></svg></button>
-          <button class="iconBtn" id="srcClose" title="Close (⌘J)" aria-label="Close recordings"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+          <button class="iconBtn" id="srcFull" title="Full view (⇧⌘J)" aria-label="Toggle full view">${glyph("expand")}</button>
+          <button class="iconBtn" id="srcClose" title="Close (⌘J)" aria-label="Close recordings">${glyph("close")}</button>
         </div>
       </header>
       <div class="srcBody" id="srcBody"></div>
@@ -181,11 +182,12 @@ export function searchTranscripts() {
   crumbs(folder);
   const body = $("#srcBody");
   body.innerHTML = `
-    <div class="listHead">
+    <div class="listHead withScan">
+      ${photo("inHead", "search:" + folder)}
       <h2>Search transcripts</h2>
       <div class="label">Spoken words in ${esc(folder.split("/").pop() || folder)} and its subfolders</div>
     </div>
-    <label class="search listSearch"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg><input id="tSearch" type="search" placeholder="What was said…" aria-label="Search transcripts"></label>
+    <label class="search listSearch">${glyph("search", 16)}<input id="tSearch" type="search" placeholder="What was said…" aria-label="Search transcripts"></label>
     <div class="tHits" id="tHits"></div>`;
   const input = $<HTMLInputElement>("#tSearch");
   let timer = 0,
@@ -268,7 +270,7 @@ export function pauseSources() {
 function apply() {
   document.body.classList.toggle("srcOpen", view.open);
   document.body.classList.toggle("srcFull", view.open && view.full);
-  document.documentElement.style.setProperty("--srcW", `${view.width}%`);
+  document.documentElement.style.setProperty("--srcW", `${view.width}vw`);
   $("#recordingsBtn")?.classList.toggle("on", view.open);
   if (!view.open) return;
   if (!health) {
@@ -285,6 +287,12 @@ function apply() {
 
 function resizer() {
   const h = $("#srcResize");
+  h.addEventListener("dblclick", () => {
+    view.width = 50; // back to the exact split
+    document.documentElement.style.setProperty("--srcW", "50vw");
+    drawOverview();
+    o.save();
+  });
   h.addEventListener("pointerdown", (e) => {
     if (view.full) return;
     h.setPointerCapture(e.pointerId);
@@ -292,7 +300,7 @@ function resizer() {
     const move = (ev: PointerEvent) => {
       const w = ((innerWidth - ev.clientX) / innerWidth) * 100;
       view.width = Math.max(30, Math.min(70, Math.round(w)));
-      document.documentElement.style.setProperty("--srcW", `${view.width}%`);
+      document.documentElement.style.setProperty("--srcW", `${view.width}vw`);
       drawOverview();
     };
     const up = () => {
@@ -328,7 +336,8 @@ async function browse(path: string | null) {
   const projects = (view.projects ||= []);
   const isProject = !!l.path && projects.includes(l.path);
   body.innerHTML = `
-    <div class="listHead">
+    <div class="listHead withScan">
+      ${photo("inHead", l.path ?? "")}
       <h2>${esc(l.path ? l.path.split("/").pop() || l.path : "Recordings")}</h2>
       <div class="label">${pad(l.files.length)}&nbsp; Recordings${totalDur ? ` &nbsp;·&nbsp; ${hms(totalDur)}` : ""}${l.dirs.length ? ` &nbsp;·&nbsp; ${pad(l.dirs.length)} Folders` : ""}</div>
       ${
@@ -344,20 +353,20 @@ async function browse(path: string | null) {
     ${
       !l.path && projects.length
         ? `<div class="projList"><div class="label">Projects</div>${projects
-            .map((p) => `<button class="projRow" data-proj="${esc(p)}"><svg viewBox="0 0 20 20"><path d="M2.5 6V15a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5A1.5 1.5 0 0 0 16 6H9.5L8 4H4A1.5 1.5 0 0 0 2.5 5.5z"/></svg><span>${esc(p.split("/").pop() || p)}</span><span class="label">${esc(p.replace(/^\/Users\/[^/]+/, "~"))}</span></button>`)
+            .map((p) => `<button class="projRow" data-proj="${esc(p)}">${folderMark(p, 16)}<span>${esc(p.split("/").pop() || p)}</span><span class="label">${esc(p.replace(/^\/Users\/[^/]+/, "~"))}</span></button>`)
             .join("")}</div>`
         : ""
     }
     ${!l.path ? `<div class="folderActions rootActions"><button class="pill small" id="openFolderBtn">Open a folder…</button></div>` : ""}
-    <label class="search listSearch"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg><input id="srcFilter" type="search" placeholder="Filter…" aria-label="Filter recordings"></label>
+    <label class="search listSearch">${glyph("search", 16)}<input id="srcFilter" type="search" placeholder="Filter…" aria-label="Filter recordings"></label>
     <table class="list">
       <thead><tr><th>Name</th><th class="num">Duration</th><th>Transcript</th><th class="num">Modified</th></tr></thead>
       <tbody>
         ${l.parent !== null && l.path ? `<tr data-dir="${esc(l.parent)}" class="up"><td colspan="4">↑ &nbsp;Up one level</td></tr>` : ""}
-        ${l.dirs.map((d) => `<tr data-dir="${esc(d.path)}" data-name="${esc(d.name.toLowerCase())}"><td class="nm"><svg viewBox="0 0 20 20"><path d="M2.5 6V15a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5A1.5 1.5 0 0 0 16 6H9.5L8 4H4A1.5 1.5 0 0 0 2.5 5.5z"/></svg>${esc(d.name)}</td><td></td><td></td><td></td></tr>`).join("")}
+        ${l.dirs.map((d) => `<tr data-dir="${esc(d.path)}" data-name="${esc(d.name.toLowerCase())}"><td class="nm">${folderMark(d.path, 14)}${esc(l.path ? d.name : d.name.replace(/^\/(Users|home)\/[^/]+/, "~") || d.name)}</td><td></td><td></td><td></td></tr>`).join("")}
         ${l.files
           .map(
-            (f) => `<tr data-file="${esc(f.path)}" data-name="${esc(f.name.toLowerCase())}"><td class="nm"><svg viewBox="0 0 20 20"><path d="M3 10h1.5M6 7v6M8.5 4.5v11M11 7.5v5M13.5 5.5v9M16 9v2"/></svg>${esc(f.name)}</td>
+            (f) => `<tr data-file="${esc(f.path)}" data-name="${esc(f.name.toLowerCase())}"><td class="nm">${recordingMark(f.path, 14)}${esc(f.name)}</td>
             <td class="num mono">${f.duration ? hms(f.duration) : "–"}</td>
             <td>${f.transcript ? `<span class="tag">Ready</span>` : `<span class="tag muted">None</span>`}</td>
             <td class="num mono">${new Date(f.modified * 1000).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })}</td></tr>`,
@@ -470,11 +479,13 @@ async function openRecording(path: string, at?: number) {
   audio.src = api.audioUrl(path);
   body.innerHTML = `
     <div class="recHead">
-      <div>
+      <div class="recTitle">
+        <div>
         <h2 title="${esc(rec.name)}">${esc(rec.name.replace(/\.[^.]+$/, ""))}</h2>
         <div class="label">${hms(duration)} &nbsp;·&nbsp; ${words.length.toLocaleString()} words${speakers.length ? ` &nbsp;·&nbsp; ${speakers.length} speakers` : ""}${rec.transcript?.language ? ` &nbsp;·&nbsp; ${esc(rec.transcript.language)}` : ""}</div>
+        </div>
       </div>
-      <label class="search recSearch"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg><input id="recSearch" type="search" placeholder="Search transcript…" aria-label="Search transcript"><span class="hitCount label" id="hitCount"></span></label>
+      <label class="search recSearch">${glyph("search", 16)}<input id="recSearch" type="search" placeholder="Search transcript…" aria-label="Search transcript"><span class="hitCount label" id="hitCount"></span></label>
     </div>
     <div class="overview" id="overview" title="Click to jump">
       <canvas id="ovCanvas"></canvas>
@@ -490,7 +501,7 @@ async function openRecording(path: string, at?: number) {
     <div class="player">
       <button class="playBtn" id="playBtn" aria-label="Play (Space)"></button>
       <span class="mono time"><span id="tNow">00:00:00</span> <span class="muted">/ ${hms(duration)}</span></span>
-      <label class="selectPill"><select id="rate" aria-label="Playback speed">${[0.75, 1, 1.25, 1.5, 2].map((r) => `<option value="${r}"${r === 1 ? " selected" : ""}>${r}×</option>`).join("")}</select><svg viewBox="0 0 20 20"><path d="m7 8 3 3 3-3"/></svg></label>
+      <label class="selectPill"><select id="rate" aria-label="Playback speed">${[0.75, 1, 1.25, 1.5, 2].map((r) => `<option value="${r}"${r === 1 ? " selected" : ""}>${r}×</option>`).join("")}</select>${glyph("chevron", 12)}</label>
       <button class="pill small ghost" id="markBtn" title="Add marker at playhead (M)">+ Marker</button>
       <span class="selInfo label" id="selInfo"></span>
       <button class="pill small dark" id="insertBtn" title="Insert selection into script at the cursor (⌘↵)" disabled>Insert into script</button>
@@ -596,7 +607,7 @@ function snippet(i: number) {
 
 function renderLegend() {
   $("#ovLegend").innerHTML = speakers.length > 1
-    ? speakers.map((s, i) => `<span><i style="background:${SPEAKER_COLORS[i % SPEAKER_COLORS.length]}"></i>${esc(speakerLabel(s))}</span>`).join("")
+    ? speakers.map((s, i) => `<span class="spk" style="color:${speakerColor(s)}">${esc(speakerLabel(s))}</span>`).join("")
     : "";
 }
 
@@ -611,7 +622,7 @@ function renderChapters() {
       ? `<ol class="markers">${[...markers]
           .sort((a, b) => a.t - b.t)
           .map(
-            (m) => `<li data-t="${m.t}" data-marker="${m.id}"><span class="mDot"></span><span><span class="mono ts">${hms(m.t)}</span><input class="mNote" value="${esc(m.note)}" placeholder="Note…" aria-label="Marker note"></span><button class="iconBtn mDel" aria-label="Delete marker"><svg viewBox="0 0 20 20"><path d="m6 6 8 8M14 6l-8 8"/></svg></button></li>`,
+            (m) => `<li data-t="${m.t}" data-marker="${m.id}"><span class="mDot"></span><span><span class="mono ts">${hms(m.t)}</span><input class="mNote" value="${esc(m.note)}" placeholder="Note…" aria-label="Marker note"></span><button class="iconBtn mDel" aria-label="Delete marker">${glyph("close", 14)}</button></li>`,
           )
           .join("")}</ol>`
       : `<p class="hint">Press M while listening to mark a moment.</p>`);
@@ -699,7 +710,7 @@ function fillChunk(el: HTMLElement) {
   for (const p of ps) {
     const si = p.speaker ? speakers.indexOf(p.speaker) : -1;
     out.push(
-      `<div class="para" data-p="${p.i0}"><div class="paraHead label">${p.speaker ? `<i style="background:${SPEAKER_COLORS[si % SPEAKER_COLORS.length]}"></i>${esc(speakerLabel(p.speaker))} · ` : ""}${hms(words[p.i0][1])}</div><p>`,
+      `<div class="para" data-p="${p.i0}"><div class="paraHead label">${p.speaker ? `<b class="spk" style="color:${speakerColor(p.speaker)}">${esc(speakerLabel(p.speaker))}</b> · ` : ""}${hms(words[p.i0][1])}</div><p>`,
     );
     for (let i = p.i0; i <= p.i1; i++) out.push(`<span data-i="${i}">${esc(words[i][0])}</span> `);
     out.push(`</p></div>`);
@@ -794,16 +805,32 @@ function onSelection() {
   const s = document.getSelection();
   const box = document.getElementById("transcript");
   sel = null;
-  if (box && s && !s.isCollapsed && box.contains(s.anchorNode) && box.contains(s.focusNode)) {
+  if (box && s && !s.isCollapsed && s.rangeCount && s.getRangeAt(0).intersectsNode(box)) {
     const r = s.getRangeAt(0);
-    const a = wordFromNode(r.startContainer, r.startOffset, true);
-    const b = wordFromNode(r.endContainer, r.endOffset, false);
+    let a = -1,
+      b = -1;
+    if (box.contains(r.startContainer) && box.contains(r.endContainer)) {
+      a = wordFromNode(r.startContainer, r.startOffset, true);
+      b = wordFromNode(r.endContainer, r.endOffset, false);
+    }
+    // drags that start or end outside the words (margin, paragraph head, past the panel):
+    // take the first and last word the range touches
+    if (a < 0 || b < a) {
+      a = b = -1;
+      for (const w of box.querySelectorAll<HTMLElement>(".chunk[data-on] [data-i]")) {
+        if (!r.intersectsNode(w)) continue;
+        const i = Number(w.dataset.i);
+        if (a < 0) a = i;
+        b = i;
+      }
+    }
     if (a >= 0 && b >= a) sel = { i0: a, i1: b };
   }
   const info = document.getElementById("selInfo");
   const btn = document.getElementById("insertBtn") as HTMLButtonElement | null;
   if (info) info.textContent = sel ? `${sel.i1 - sel.i0 + 1} words · ${hms(words[sel.i0][1])} – ${hms(words[sel.i1][2])}` : "";
   if (btn) btn.disabled = !sel || !o.hasScript();
+  drawOverview();
 }
 function wordFromNode(node: Node, offset: number, start: boolean): number {
   let el: HTMLElement | null = node.nodeType === 1 ? (node as HTMLElement) : node.parentElement;
@@ -1060,7 +1087,7 @@ function drawOverview() {
   // speaker band
   if (speakers.length > 1)
     for (const p of paras) {
-      g.fillStyle = SPEAKER_COLORS[speakers.indexOf(p.speaker!) % SPEAKER_COLORS.length];
+      g.fillStyle = speakerColor(p.speaker)!;
       g.globalAlpha = 0.7;
       g.fillRect(x(words[p.i0][1]), H - band, Math.max(1, x(words[p.i1][2]) - x(words[p.i0][1])), band);
     }
@@ -1077,6 +1104,18 @@ function drawOverview() {
       g.fillRect(x(vis[0]), 0, Math.max(3, x(vis[1]) - x(vis[0])), H - band - 2);
     }
   }
+  // live text selection: salmon band, waveform inside it drawn in salmon too
+  let s0 = -1,
+    s1 = -1;
+  if (sel && words[sel.i0] && words[sel.i1]) {
+    s0 = x(words[sel.i0][1]);
+    s1 = Math.max(s0 + 3, x(words[sel.i1][2]));
+    g.fillStyle = "rgba(236,128,104,0.30)";
+    g.fillRect(s0, 0, s1 - s0, H - band - 2);
+    g.fillStyle = "#d9705a";
+    g.fillRect(s0, 0, 1.5, H - band - 2);
+    g.fillRect(s1 - 1.5, 0, 1.5, H - band - 2);
+  }
   // waveform
   const mid = top + wh / 2;
   g.fillStyle = "#8f8d86";
@@ -1084,7 +1123,9 @@ function drawOverview() {
     const bw = W / peaks.length;
     for (let i = 0; i < peaks.length; i++) {
       const h = Math.max(1, peaks[i] * wh);
-      g.fillRect(i * bw, mid - h / 2, Math.max(1, bw - 0.25), h);
+      const bx = i * bw;
+      g.fillStyle = s0 >= 0 && bx + bw > s0 && bx < s1 ? "#c4583c" : "#8f8d86";
+      g.fillRect(bx, mid - h / 2, Math.max(1, bw - 0.25), h);
     }
   } else {
     g.fillRect(0, mid, W, 1);

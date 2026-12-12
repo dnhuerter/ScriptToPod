@@ -8,6 +8,7 @@ import { load, normalize, save, uid, useRemote, type Script, type State } from "
 import { api, detect, health } from "./api";
 import { parts, playItems, stopPlayback, active as playbackActive, type PlayItem } from "./audio";
 import { searchTranscripts, importRecordings, initSources, pauseSources, refreshUsed, toggleSources } from "./sources";
+import { logo, glyph, wordmark } from "./tiles";
 
 // ---------- helpers ----------
 const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -18,29 +19,18 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 declare const __BUILD__: string;
 const icon = {
-  sidebar: `<svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg>`,
-  align: {
-    left: `<svg viewBox="0 0 20 20"><path d="M3 4h14M3 8h9M3 12h14M3 16h9"/></svg>`,
-    center: `<svg viewBox="0 0 20 20"><path d="M3 4h14M5.5 8h9M3 12h14M5.5 16h9"/></svg>`,
-    right: `<svg viewBox="0 0 20 20"><path d="M3 4h14M8 8h9M3 12h14M8 16h9"/></svg>`,
-    justify: `<svg viewBox="0 0 20 20"><path d="M3 4h14M3 8h14M3 12h14M3 16h14"/></svg>`,
-  } as Record<string, string>,
-  bullets: `<svg viewBox="0 0 20 20"><path d="M7.5 5h9.5M7.5 10h9.5M7.5 15h9.5"/><circle cx="3.5" cy="5" r=".9"/><circle cx="3.5" cy="10" r=".9"/><circle cx="3.5" cy="15" r=".9"/></svg>`,
-  numbers: `<svg viewBox="0 0 20 20"><path d="M8 5h9M8 10h9M8 15h9"/><path d="M3 3.5h1.2v3.5M2.8 7h2.4M2.8 12.2c.3-.6 2.2-.8 2.2.4 0 1-2.2 1.4-2.2 2.4h2.3"/></svg>`,
-  comment: `<svg viewBox="0 0 20 20"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v6.5A1.5 1.5 0 0 1 16 14H9l-4 3v-3H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5z"/></svg>`,
-  undo: `<svg viewBox="0 0 20 20"><path d="M7 5 3.5 8.5 7 12"/><path d="M3.5 8.5H12a4.5 4.5 0 0 1 0 9H9"/></svg>`,
-  redo: `<svg viewBox="0 0 20 20"><path d="m13 5 3.5 3.5L13 12"/><path d="M16.5 8.5H8a4.5 4.5 0 0 0 0 9h3"/></svg>`,
-  search: `<svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg>`,
-  chevron: `<svg viewBox="0 0 20 20"><path d="m7 8 3 3 3-3"/></svg>`,
-  folder: `<svg viewBox="0 0 20 20"><path d="M2.5 6V15a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5A1.5 1.5 0 0 0 16 6H9.5L8 4H4A1.5 1.5 0 0 0 2.5 5.5z"/></svg>`,
-  doc: `<svg viewBox="0 0 20 20"><path d="M5.5 2.5h6l3.5 3.5v10a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 16V4a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M11.5 2.5V6H15"/></svg>`,
-  more: `<svg viewBox="0 0 20 20"><circle cx="5" cy="10" r=".9"/><circle cx="10" cy="10" r=".9"/><circle cx="15" cy="10" r=".9"/></svg>`,
-  importIn: `<svg viewBox="0 0 20 20"><path d="M10 3v9.5M6.5 9 10 12.5 13.5 9M3.5 12.5v4h13v-4"/></svg>`,
-  exportOut: `<svg viewBox="0 0 20 20"><path d="M10 12.5V3M6.5 6.5 10 3l3.5 3.5M3.5 12.5v4h13v-4"/></svg>`,
-  upload: `<svg viewBox="0 0 20 20"><path d="M10 13V3.5M6.5 7 10 3.5 13.5 7M4 16.5h12"/></svg>`,
-  wave: `<svg viewBox="0 0 20 20"><path d="M3 10h1.5M6 7v6M8.5 4.5v11M11 7.5v5M13.5 5.5v9M16 9v2"/></svg>`,
-  folderPlus: `<svg viewBox="0 0 20 20"><path d="M2.5 6V15a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5A1.5 1.5 0 0 0 16 6H9.5L8 4H4A1.5 1.5 0 0 0 2.5 5.5zM10 9v5M7.5 11.5h5"/></svg>`,
-  download: `<svg viewBox="0 0 20 20"><path d="M10 3.5v9M6.5 9 10 12.5 13.5 9M4 16.5h12"/></svg>`,
+  align: { left: glyph("alignleft"), center: glyph("aligncenter"), right: glyph("alignright"), justify: glyph("alignjustify") } as Record<string, string>,
+  bullets: glyph("bullets"),
+  numbers: glyph("numbers"),
+  comment: glyph("comment"),
+  undo: glyph("undo"),
+  redo: glyph("redo"),
+  search: glyph("search", 16),
+  chevron: glyph("chevron", 12),
+  folder: glyph("folder", 16),
+  doc: glyph("doc", 16),
+  more: glyph("more", 16),
+  download: glyph("download", 16),
 };
 
 // Text colors, plus a neutral default.
@@ -81,8 +71,7 @@ const active = () => state.scripts.find((s) => s.id === state.activeId) || null;
 $("#app").innerHTML = `
 <header class="top">
   <div class="topLeft">
-    <button class="iconBtn" id="toggleSidebar" title="Toggle sidebar (⌘\\)" aria-label="Toggle sidebar">${icon.sidebar}</button>
-    <span class="wordmark" title="Build ${__BUILD__}">ScriptToPod</span>
+    <span class="wordmark" title="Build ${__BUILD__}">${wordmark(19)}</span>
   </div>
 </header>
 <div class="body">
@@ -103,10 +92,11 @@ $("#app").innerHTML = `
     <!-- Corner controls: small round buttons on the background. Left = script and text, right = audio.
          New tools are added as another .corner button in the matching column. -->
     <div class="cornerCol left" role="group" aria-label="Script actions">
-      <label class="corner" data-label="Import script (.docx, .md, .txt)" aria-label="Import script">${icon.importIn}<input id="importInput" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label>
-      <button class="corner" id="formatToggle" data-label="Formatting (⌥⌘F)" aria-label="Show or hide formatting" aria-pressed="true"><span class="aa">Aa</span></button>
+      <button class="corner logoCorner" id="sidebarBtn" data-label="Scripts (⌘\\)" aria-label="Show or hide scripts">${logo(24)}</button>
+      <label class="corner" data-label="Import script (.docx, .md, .txt)" aria-label="Import script">${glyph("download", 18)}<input id="importInput" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label>
+      <button class="corner" id="formatToggle" data-label="Formatting (⌥⌘F)" aria-label="Show or hide formatting" aria-pressed="true">${glyph("type", 18)}</button>
       <div class="menuWrap">
-        <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon.exportOut}</button>
+        <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${glyph("upload", 18)}</button>
         <div class="menu up" id="exportMenu" role="menu" hidden>
           <button role="menuitem" data-export="html">${icon.download}Script for Word (.html)</button>
           <button role="menuitem" data-export="txt">${icon.download}Plain text (.txt)</button>
@@ -115,9 +105,9 @@ $("#app").innerHTML = `
       </div>
     </div>
     <div class="cornerCol right" role="group" aria-label="Audio actions">
-      <button class="corner" id="recordingsBtn" data-label="Browse recordings (⌘J)" aria-label="Browse recordings">${icon.wave}</button>
-      <button class="corner" id="searchRecBtn" data-label="Search what was said (all transcripts)" aria-label="Search transcripts">${icon.search}</button>
-      <button class="corner" id="addRecBtn" data-label="Open a folder with recordings…" aria-label="Open a folder with recordings">${icon.folderPlus}</button>
+      <button class="corner" id="recordingsBtn" data-label="Browse recordings (⌘J)" aria-label="Browse recordings">${glyph("wave", 18)}</button>
+      <button class="corner" id="searchRecBtn" data-label="Search what was said (all transcripts)" aria-label="Search transcripts">${glyph("search", 18)}</button>
+      <button class="corner" id="addRecBtn" data-label="Open a folder with recordings…" aria-label="Open a folder with recordings">${glyph("folderPlus", 18)}</button>
     </div>
     <div class="formatbar" id="formatbar" role="toolbar" aria-label="Formatting">
       <div class="group">
@@ -160,6 +150,7 @@ $("#app").innerHTML = `
         <aside class="comments" id="comments" aria-label="Comments"></aside>
       </div>
       <div class="empty" id="empty" hidden>
+        <div class="emptyLogo">${logo(120)}</div>
         <h2>Space for your next story.</h2>
         <p>Write a new script or drop a .docx, .md or .txt file anywhere.</p>
         <div class="emptyActions"><button class="pill dark" id="emptyNew">+ New script</button><label class="pill">Import file<input id="emptyImport" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label></div>
@@ -741,7 +732,7 @@ function toast(msg: string, action?: string, fn?: () => void) {
   toastTimer = window.setTimeout(() => (t.hidden = true), action ? 6000 : Math.max(3000, msg.length * 55));
 }
 
-$("#toggleSidebar").addEventListener("click", toggleSidebar);
+$("#sidebarBtn").addEventListener("click", toggleSidebar);
 // The formatting bar folds away like the sidebar and remembers it.
 function applyFormatbar() {
   const on = state.formatbar !== false;
@@ -959,3 +950,24 @@ async function boot() {
 }
 boot();
 window.addEventListener("beforeunload", () => save(state, true));
+
+// A click on the empty space around the page closes the recordings panel
+// (only a real click there: not the end of a drag or text selection that started elsewhere).
+let downOnBackground = false;
+$("#scroller").addEventListener("pointerdown", (e) => {
+  downOnBackground = !(e.target as HTMLElement).closest(".page, .comments, .corner, .cornerCol, .menu, .formatbar");
+});
+$("#scroller").addEventListener("click", (e) => {
+  const t = e.target as HTMLElement;
+  if (!downOnBackground || !window.getSelection()?.isCollapsed) return;
+  if (t.closest(".page, .comments, .corner, .cornerCol, .menu, .formatbar")) return;
+  if (document.body.classList.contains("srcOpen")) toggleSources(false);
+});
+
+// Keep the panel's lines level with the editor's: the panel head band ends where the formatting bar ends.
+{
+  const fb = $("#formatbar");
+  const setFb = () => document.documentElement.style.setProperty("--fbH", `${fb.offsetHeight}px`);
+  new ResizeObserver(setFb).observe(fb);
+  setFb();
+}

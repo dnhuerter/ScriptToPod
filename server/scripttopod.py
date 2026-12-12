@@ -48,7 +48,8 @@ def roots() -> list[Path]:
 
 def allowed(p: Path) -> bool:
     p = p.resolve()
-    return any(p == r or r in p.parents for r in roots())
+    ex = ROOT / "examples"  # the example episode always works
+    return any(p == r or r in p.parents for r in roots()) or ex in p.parents
 
 
 def read_json(path: Path, default):
@@ -458,8 +459,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path in ("/", "/index.html"):
                 return self.send_file(APP, "text/html; charset=utf-8")
+            if u.path.startswith("/scans/"):
+                # replaceable pictures in assets/scans (fixed names, see CREDITS.md)
+                name = u.path.rsplit("/", 1)[-1]
+                f = ROOT / "assets" / "scans" / name
+                if "/" in name or name.startswith(".") or not f.is_file() or f.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+                    return self.fail("Not found", 404)
+                return self.send_file(f, "image/" + ("jpeg" if f.suffix.lower() in (".jpg", ".jpeg") else f.suffix.lower()[1:]))
             if u.path == "/api/health":
-                return self.send_json({"ok": True, "whisper": bool(whisper_cmd()), "ffmpeg": bool(ffmpeg()), "roots": [str(r) for r in roots()]})
+                return self.send_json({"ok": True, "whisper": bool(whisper_cmd()), "ffmpeg": bool(ffmpeg()), "roots": [str(r) for r in roots()], "home": str(ROOT)})
             if u.path == "/api/state":
                 return self.send_json(read_json(DATA / "state.json", None))
             if u.path == "/api/list":

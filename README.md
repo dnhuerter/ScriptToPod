@@ -8,6 +8,9 @@ rough cut. It edits audio by editing text, in the spirit of tools like Descript,
 deliberately light: one window, your files stay on your disk, and transcription runs on your
 own machine.
 
+![A script with audio clips, next to the transcript of an interview](docs/4-transcript.png)
+
+Try it with the fictional example episode in [`examples/demo`](examples/demo/README.md).
 
 ## Who it is for
 
@@ -42,6 +45,16 @@ long before the real mix.
 - Space plays the clip you are on. Select words inside a clip and press Backspace to cut them.
 - Open a cut to adjust both edges with a waveform, scrubbing and a ▶ Preview of the transition.
 
+## A quick tour
+
+All pictures show the fictional example episode from [`examples/demo`](examples/demo/README.md).
+
+| | |
+| --- | --- |
+| ![Script editor](docs/1-script.png) **Write or import a script.** Clips sit right between the lines. | ![Recordings](docs/2-recordings.png) **Open the recordings panel** next to the script (⌘J). |
+| ![Folder](docs/3-folder.png) **Browse a folder** and transcribe it locally, one file or all at once. | ![Transcript](docs/4-transcript.png) **Select words** in a transcript. The waveform shows the selection live. |
+| ![Drag into the script](docs/5-drag-into-script.png) **Drag the selection into the script.** It becomes a playable clip. | ![Stretch a clip](docs/6-stretch-clip.png) **Pull a clip's edge** to open it wider or tighter, with the waveform to guide you. |
+| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder. | |
 
 
 ## What it cannot do yet
@@ -79,6 +92,7 @@ Already have Whisper installed somewhere else? Create `data/config.json`:
 ```
 
 `roots` limits which folders the app may browse (default: your home folder).
+
 
 ## How it works
 

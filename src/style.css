@@ -481,3 +481,119 @@ body:not(.noSidebar) .edgeZone.left, body.srcOpen .edgeZone.right { display: non
 .edgeZone.left::before { left: 0; background: linear-gradient(to right, rgba(20, 20, 19, 0.10), rgba(20, 20, 19, 0)); }
 .edgeZone.right::before { right: 0; background: linear-gradient(to left, rgba(201, 100, 66, 0.16), rgba(20, 20, 19, 0.05) 40%, rgba(20, 20, 19, 0)); }
 .edgeZone.hot::before { opacity: 1; }
+
+/* ---------- our elements, used sparingly on the calm base ---------- */
+svg.tile { stroke: none; }
+.tile { display: block; flex: none; border-radius: 2px; }
+.top { justify-content: space-between; }
+.appMarkBtn { display: flex; padding: 0; border-radius: 2px; }
+.appMarkBtn { border-radius: 6px; }
+.appMarkBtn:hover, .appMarkBtn:focus-visible { background: var(--fill); }
+svg.logo { stroke: none; fill: none; flex: none; }
+.emptyLogo { display: flex; justify-content: center; margin: 0 0 22px; }
+#formatToggle[aria-pressed="false"] { opacity: 0.6; }
+
+/* picture blocks: borderless, flat muted ground, the scan printed on it, one flat colour shape */
+.scan { position: relative; margin: 0; overflow: hidden; border-radius: 6px; background: var(--ground, #8a9a78); }
+.scan img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(1.18) contrast(2.2); mix-blend-mode: multiply; }
+.scan .scanShape { position: absolute; top: 0; right: 0; bottom: 0; width: 13%; background: var(--accent-shape, #d47a6a); }
+.empty .scan { width: 420px; max-width: 80%; aspect-ratio: 16 / 10; margin: 0 auto 36px; }
+.listHead.withScan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 38%); column-gap: 28px; align-items: start; }
+.listHead.withScan > :not(.scan) { grid-column: 1; }
+.listHead.withScan > .scan { grid-column: 2; grid-row: 1 / span 4; aspect-ratio: 16 / 10; }
+
+/* audio pills take their speaker's colour from the muted palette (default: clay) */
+.audioPill {
+  --spk: #c08b7c;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--spk) 20%, transparent), color-mix(in srgb, var(--spk) 8%, transparent));
+  border-color: color-mix(in srgb, var(--spk) 55%, transparent);
+}
+.audioPill .edge { color: color-mix(in srgb, var(--spk) 70%, var(--ink)); }
+.audioPill .audioParagraphLabel { color: color-mix(in srgb, var(--spk) 60%, var(--ink)); }
+.inlineWord[data-speaker] { color: color-mix(in srgb, var(--spk) 45%, var(--ink)); }
+.audioParagraphLabel[data-speaker] { color: color-mix(in srgb, var(--spk) 65%, var(--ink)); }
+.spkDot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.scan[data-scan="crossover"] img { filter: grayscale(1) brightness(1.04) contrast(1.9); transform: scale(1.5); transform-origin: 35% 30%; }
+
+/* the black-and-white board photo with flat colour dabs */
+.photo { position: relative; margin: 0; overflow: hidden; border-radius: 6px; background: #e9e7e1; }
+.photo img, .photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.photo img { object-fit: cover; filter: grayscale(1) contrast(0.95) brightness(0.97); mix-blend-mode: multiply; }
+.photo svg { stroke: none; }
+.empty .photo { width: 520px; max-width: 86%; aspect-ratio: 2246 / 1210; margin: 0 auto 36px; }
+.listHead.withScan > .photo { grid-column: 2; grid-row: 1 / span 4; aspect-ratio: 2246 / 1210; }
+
+/* picture blocks in panel heads bleed to the top and right edge: square, flush */
+.listHead.withScan > .scan, .listHead.withScan > .photo { margin: -28px -28px 0 0; border-radius: 0; }
+.scan[data-scan="board"] img { transform: rotate(90deg) scale(1.7); transform-origin: 50% 50%; filter: grayscale(1) brightness(1.3) contrast(0.9); }
+
+/* speakers: the name itself carries the colour (deepened a little for legibility), no swatches */
+.spk { font-weight: 600; filter: saturate(1.3) brightness(0.72); }
+/* the logo sits oversized in the top bar, a design element rather than an icon */
+.appMarkBtn { margin: 0 2px 0 0; position: relative; z-index: 2; }
+.appMarkBtn:hover, .appMarkBtn:focus-visible { background: none; }
+.appMarkBtn:hover svg.logo { transform: rotate(-4deg); }
+svg.logo { transition: transform .3s var(--ease); }
+.top .wordmark { font-size: 19px; letter-spacing: -0.01em; }
+/* colour blocks in panel heads: full width behind the title, fading out to the left so text stays legible */
+.listHead.withScan:has(> .scan) { display: block; position: relative; overflow: hidden; }
+.listHead.withScan > .scan { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; z-index: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 38%, rgba(0,0,0,.45) 62%, #000 86%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 38%, rgba(0,0,0,.45) 62%, #000 86%); }
+.listHead.withScan:has(> .scan) > :not(.scan) { position: relative; z-index: 1; max-width: 62%; }
+.listHead.withScan:has(> .scan) { padding-bottom: 26px; }
+
+.listHead.withScan > .scan[data-scan="crossover"] img { transform: none; object-position: 60% 35%; }
+/* top bar: the board photo over the right half, fading out to the left */
+.top { position: relative; overflow: hidden; }
+.top > :not(.topPhoto) { position: relative; z-index: 1; }
+.topPhoto { position: absolute; top: 0; bottom: 0; right: 0; width: 50%; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 40%, rgba(0,0,0,.55) 62%, #000 82%), linear-gradient(180deg, #000 70%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; mask-image: linear-gradient(90deg, transparent 40%, rgba(0,0,0,.55) 62%, #000 82%), linear-gradient(180deg, #000 70%, transparent 100%); }
+.topPhoto .photo { position: absolute; right: 0; top: 0; width: 520px; aspect-ratio: 2246 / 1210; border-radius: 0; background: none; transform: translateY(-7%); }
+.topPhoto .photo img { object-fit: fill; opacity: .9; }
+.topPhoto .photo svg { width: 100%; height: 100%; }
+/* the recordings panel opens up to the top edge of the window, over the top bar */
+.body { overflow: visible; overflow-x: clip; }
+.sources { align-self: flex-start; height: 100vh; margin-top: -61px; z-index: 5; }
+.srcFull .sources { inset: 0; height: auto; margin-top: 0; }
+/* hover: a warmer, stronger salmon (rose-orange) like the colour dabs */
+:root { --hover: rgba(236, 128, 104, 0.22); --hover-strong: rgba(236, 128, 104, 0.38); }
+.pill:hover, .pill.ghost:hover:not(:disabled), .iconBtn:hover:not(:disabled), .selectPill:hover, .menu button:hover,
+.commentActions button:hover, button.crumb:hover, .treeItem:hover, .folderRow:hover,
+.list tbody tr:hover td, .tHit:hover, .projRow:hover, .outline li:hover, .corner:hover { background: var(--hover); border-color: rgba(220, 110, 85, 0.45); }
+.para [data-i]:hover { background: var(--hover-strong); }
+.pill.dark:hover { background: #d9705a; border-color: #d9705a; color: #fff; }
+/* panel heads: the colour block becomes a full-width band above the title, text sits on clean paper below */
+.listHead.withScan:has(> .scan) { padding-top: 0; }
+.listHead.withScan > .scan { position: relative; inset: auto; display: block; height: 132px; margin: 0 -28px 26px; z-index: 0;
+  -webkit-mask-image: none; mask-image: none; }
+.listHead.withScan:has(> .scan) > :not(.scan) { max-width: none; }
+.listHead.withScan > .scan img { object-position: 50% 40%; }
+/* top bar photo: on the left, right after the name, fading out towards the right */
+.topPhoto { left: 230px; right: auto; width: 620px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 45%, transparent 100%), linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 45%, transparent 100%), linear-gradient(180deg, #000 70%, transparent 100%); }
+.topPhoto .photo { left: 0; right: auto; }
+
+/* split screen: the panel takes exactly the right half; its lines sit level with the editor's */
+/* split width comes from --srcW (vw): opens at 50, draggable 30–70 */
+.sources { margin-top: -60px; }
+.srcHead { height: 60px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+.listHead.withScan > .scan { height: var(--fbH, 110px); box-sizing: border-box; border-bottom: 1px solid var(--line); }
+.listHead h2 { line-height: 1.15; padding-bottom: 2px; }
+.listHead { padding-bottom: 18px; }
+.listSearch { margin-top: 6px; }
+
+/* panel heads, final: every picture is a square block flush in the top-right corner, next to the title */
+.listHead.withScan:has(> .scan) { display: grid; overflow: visible; padding-top: 28px; }
+.listHead.withScan > .scan { position: relative; inset: auto; height: auto; aspect-ratio: 2246 / 1210; margin: -28px -28px 0 0;
+  border-bottom: 0; grid-column: 2; grid-row: 1 / span 4; }
+.listHead.withScan:has(> .scan) > :not(.scan) { max-width: none; }
+.corner.logoCorner svg.logo { width: 24px !important; height: 24px !important; }
+body:not(.noSidebar) .logoCorner { background: var(--fill); }
+
+/* baked B/W variants: dabs are part of the picture, keep their colour */
+.photo.baked img { filter: none; }
+.appMarkBtn { margin: 0 0 0 -9px; } /* logo sits right of the wordmark, close to it */
+.wordmarkSvg { display: block; color: var(--ink, #1f1e1b); overflow: visible; }
+.top .wordmark { display: flex; align-items: center; }

@@ -6,6 +6,7 @@ export interface Health {
   whisper: boolean;
   ffmpeg: boolean;
   roots: string[];
+  home?: string; // the ScriptToPod folder
 }
 
 export let health: Health | null = null;
