@@ -15,7 +15,8 @@ Status: December 2026. Order reflects priority.
    Names show in clips and are easy to correct.
 2. **AI voice for host lines.** Speak missing lines locally with Qwen3-TTS (Apache-2.0), cached,
    always labelled as an AI voice. Optional download package.
-3. **Audio export.** Render the rough cut to WAV. Later a multitrack export for a DAW.
+3. **Audio export.** Render the rough cut to WAV, and export it as AAF so the audio editor
+   starts in their DAW from a rough cut with every passage already placed and trimmed.
 4. **Projects on disk.** A project is a real folder with scripts, recordings, sounds and exports.
 
 ## Later

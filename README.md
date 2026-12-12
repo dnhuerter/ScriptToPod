@@ -48,14 +48,22 @@ long before the real mix.
 ## A quick tour
 
 All pictures show the fictional example episode from [`examples/demo`](examples/demo/README.md).
+Most of the time you work with both side panels closed: just the page.
 
 | | |
 | --- | --- |
-| ![Script editor](docs/1-script.png) **Write or import a script.** Clips sit right between the lines. | ![Recordings](docs/2-recordings.png) **Open the recordings panel** next to the script (⌘J). |
+| ![Script editor](docs/1-script.png) **Start on a clean page.** Write or import a script; clips sit right between the lines. | ![Recordings](docs/2-recordings.png) **Open the recordings panel** on the right (⌘J). |
 | ![Folder](docs/3-folder.png) **Browse a folder** and transcribe it locally, one file or all at once. | ![Transcript](docs/4-transcript.png) **Select words** in a transcript. The waveform shows the selection live. |
-| ![Drag into the script](docs/5-drag-into-script.png) **Drag the selection into the script.** It becomes a playable clip. | ![Stretch a clip](docs/6-stretch-clip.png) **Pull a clip's edge** to open it wider or tighter, with the waveform to guide you. |
-| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder. | |
+| ![Drag into the script](docs/5-drag-into-script.png) **Drag the selection into the script.** It becomes a playable clip. | ![Stretch a clip](docs/6-stretch-clip.png) **Pull a clip's handles** to open it wider or tighter, with the waveform to guide you. |
+| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder. | ![Scripts](docs/8-scripts.png) **Your scripts and their outline** live in the left panel (⌘\\). |
 
+## Where it is going: a rough cut for the audio editor
+
+The idea behind ScriptToPod is that the editorial team does the first cut in text. Once the
+script and its clips are in place, you will be able to **export everything as AAF** and hand it
+to the audio editor. They open it in their DAW and start from a rough cut in which every
+passage is already placed and trimmed, instead of from a folder of raw files.
+*AAF export is planned, not built yet (see the roadmap).*
 
 ## What it cannot do yet
 
