@@ -179,7 +179,8 @@ export function searchTranscripts() {
   audio.pause();
   searching = true;
   toggleSources(true);
-  crumbs(folder);
+  crumbs(folder, true);
+  $("#srcCrumbs").insertAdjacentHTML("beforeend", `<span class="crumb cur">Search</span>`);
   const body = $("#srcBody");
   body.innerHTML = `
     <div class="listHead withScan">
@@ -428,7 +429,8 @@ async function browse(path: string | null) {
   });
 }
 
-function crumbs(path: string | null) {
+/** Breadcrumbs. linkLast: the last folder stays clickable (a recording or search sits below it). */
+function crumbs(path: string | null, linkLast = false) {
   const c = $("#srcCrumbs");
   const root = health?.roots.find((r) => path && (path === r || path.startsWith(r + "/")));
   const parts: { name: string; path: string | null }[] = [{ name: "Recordings", path: null }];
@@ -441,7 +443,7 @@ function crumbs(path: string | null) {
     }
   }
   c.innerHTML = parts
-    .map((p, i) => (i === parts.length - 1 ? `<span class="crumb cur">${esc(p.name)}</span>` : `<button class="crumb" data-path="${esc(p.path ?? "")}">${esc(p.name)}</button><span class="crumbSep">/</span>`))
+    .map((p, i) => (i === parts.length - 1 && !linkLast ? `<span class="crumb cur">${esc(p.name)}</span>` : `<button class="crumb" data-path="${esc(p.path ?? "")}">${esc(p.name)}</button><span class="crumbSep">/</span>`))
     .join("");
   c.querySelectorAll<HTMLElement>("[data-path]").forEach((b) => (b.onclick = () => browse(b.dataset.path || null)));
 }
@@ -462,8 +464,8 @@ async function openRecording(path: string, at?: number) {
   }
   const folder = path.slice(0, path.lastIndexOf("/"));
   view.folder = folder;
-  crumbs(folder);
-  $("#srcCrumbs").insertAdjacentHTML("beforeend", `<span class="crumbSep">/</span><span class="crumb cur">${esc(rec.name)}</span>`);
+  crumbs(folder, true);
+  $("#srcCrumbs").insertAdjacentHTML("beforeend", `<span class="crumb cur">${esc(rec.name)}</span>`);
   $("#srcCrumbs .crumb.cur")?.classList.remove("cur");
   words = rec.transcript?.words || [];
   starts = Float64Array.from(words.map((w) => w[1]));
