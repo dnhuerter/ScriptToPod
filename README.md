@@ -129,7 +129,7 @@ python3 server/scripttopod.py
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). Next up: the AAF rough cut for the audio editor, speaker names and semantic search.
+See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: the AAF rough cut for the audio editor, speaker names and semantic search.
 
 ## License
 

@@ -11,6 +11,8 @@ Status: December 2026. Order reflects priority.
 - Clips in the script: drag passages or whole files in, play, cut words, adjust both edges of a cut with preview.
 
 ## Next
+0. **Field test with a real episode.** Make one possible podcast end to end: script, recordings,
+   local transcription, clips, listening, export. Note everything that gets in the way.
 1. **Rough cut for the audio editor (AAF).** Export the script's clips as AAF (and multitrack WAV)
    so the audio editor starts in their DAW from a rough cut with every passage already placed and
    trimmed. Checks for duplicate clips and for drift between tracks. Plus a simple WAV render of
