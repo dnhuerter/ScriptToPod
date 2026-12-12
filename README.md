@@ -129,7 +129,7 @@ python3 server/scripttopod.py
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). Next up: speaker names, AI voice for host lines, audio export.
+See [ROADMAP.md](ROADMAP.md). Next up: the AAF rough cut for the audio editor, speaker names and semantic search.
 
 ## License
 
