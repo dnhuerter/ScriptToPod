@@ -1,0 +1,91 @@
+// App state. With the local service running, scripts are saved to ScriptToPod/data/state.json
+// (hourly backups in data/backups). Without it, the browser keeps them.
+
+export interface Comment {
+  id: string;
+  body: string;
+  quote: string;
+  created: number;
+  resolved?: boolean;
+}
+
+export interface Script {
+  id: string;
+  title: string;
+  folderId: string | null;
+  doc: unknown; // ProseMirror JSON
+  comments: Comment[];
+  updated: number;
+}
+
+export interface Folder {
+  id: string;
+  name: string;
+  open: boolean;
+}
+
+export interface SourcesView {
+  open: boolean;
+  full: boolean;
+  width: number;
+  folder: string | null;
+  recording: string | null;
+  projects?: string[];
+}
+
+export interface State {
+  scripts: Script[];
+  folders: Folder[];
+  activeId: string | null;
+  sidebar: boolean;
+  formatbar?: boolean;
+  sources?: SourcesView;
+}
+
+const KEY = "scripttopod.state.v1";
+
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+export function normalize(s: any): State | null {
+  if (!s || !Array.isArray(s.scripts)) return null;
+  return { sidebar: true, folders: [], activeId: null, ...s };
+}
+
+export function load(): State {
+  try {
+    const s = normalize(JSON.parse(localStorage.getItem(KEY) || ""));
+    if (s) return s;
+  } catch {}
+  return { scripts: [], folders: [], activeId: null, sidebar: true };
+}
+
+let remote: ((s: State) => Promise<unknown>) | null = null;
+let onStatus: (msg: string) => void = () => {};
+export function useRemote(fn: (s: State) => Promise<unknown>, status: (msg: string) => void) {
+  remote = fn;
+  onStatus = status;
+}
+
+let timer: number | undefined;
+let remoteTimer: number | undefined;
+export function save(state: State, now = false) {
+  clearTimeout(timer);
+  const write = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error("Save failed", e);
+    }
+    if (remote) {
+      clearTimeout(remoteTimer);
+      const push = () =>
+        remote!(state)
+          .then(() => onStatus("Saved"))
+          .catch(() => onStatus("Not saved · service offline"));
+      if (now) push();
+      else remoteTimer = window.setTimeout(push, 500);
+    }
+  };
+  if (now) write();
+  else timer = window.setTimeout(write, 250);
+}

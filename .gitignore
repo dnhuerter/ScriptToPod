@@ -1,0 +1,32 @@
+# dependencies and build output
+node_modules/
+app/
+dist/
+.venv/
+__pycache__/
+*.pyc
+
+# local data, models and media (never commit)
+data/
+models/
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.aif
+*.aiff
+*.mp4
+*.mov
+*.pt
+
+# private notes and screenshots that stay local
+notes/
+screenshot-*.png
+
+# system and secrets
+.DS_Store
+.env
+.env.*
+*.log

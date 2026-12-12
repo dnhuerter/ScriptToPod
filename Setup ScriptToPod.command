@@ -1,0 +1,31 @@
+#!/bin/zsh
+# One-time setup: builds the app and installs local transcription (Whisper) into ./.venv.
+# Double-click it, or run it in Terminal. Needs Python 3.10+; Node.js only to build the app.
+cd "${0:A:h}" || exit 1
+set -e
+
+if command -v npm >/dev/null 2>&1; then
+  echo "== Building the app"
+  npm install
+  npm run build
+elif [ ! -f app/index.html ]; then
+  echo "Node.js is missing. Install it from https://nodejs.org, then run this again." && exit 1
+fi
+
+PY=${PYTHON:-python3}
+echo "== Creating .venv with $($PY --version)"
+[ -d .venv ] || $PY -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install openai-whisper imageio-ffmpeg certifi
+
+if [ "$1" = "--speakers" ]; then
+  echo "== Speaker detection (optional)"
+  .venv/bin/python -m pip install librosa webrtcvad-wheels
+  .venv/bin/python -m pip install --no-deps resemblyzer
+fi
+
+echo "== Downloading the Whisper model 'small' into ./models"
+mkdir -p models
+SSL_CERT_FILE="$(.venv/bin/python -m certifi)" .venv/bin/python -c "import whisper; whisper.load_model('small', download_root='models')"
+
+echo "Done. Start ScriptToPod with 'Start ScriptToPod.command'."
