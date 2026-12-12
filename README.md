@@ -65,6 +65,10 @@ to the audio editor. They open it in their DAW and start from a rough cut in whi
 passage is already placed and trimmed, instead of from a folder of raw files.
 *AAF export is planned, not built yet (see the roadmap).*
 
+Search will become **semantic**: ask for "the moment he talks about being afraid" and find it,
+even if those words were never said, across languages too. *Today the search matches the words
+that were said; semantic search is planned.*
+
 ## What it cannot do yet
 
 Be aware of these gaps before you rely on it:
