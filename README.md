@@ -128,7 +128,8 @@ Already have Whisper installed somewhere else? Create `data/config.json`:
 | `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. Serves the app and audio, computes waveforms, saves your scripts, runs the transcription queue. It only accepts requests from this machine. |
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. |
 | `server/speakers_worker.py` | Work in progress: groups voices and suggests names. |
-| `tests/e2e.cjs` | End-to-end checks with Playwright. |
+| `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. |
+| `tests/` | Unit tests for the export timeline, browser tests with the demo episode, and the older pill checks in `e2e.cjs` (these still need a local recordings folder). |
 
 Transcripts next to a recording (`name.json` in Whisper's JSON format) are picked up automatically.
 
@@ -140,6 +141,17 @@ npm run dev      # app with hot reload (start the server too)
 npm run build    # writes app/index.html
 python3 server/scripttopod.py
 ```
+
+Tests (also run on GitHub for every push):
+
+```sh
+npm test            # typecheck, build, unit tests, browser tests
+npm run test:unit   # export timeline only, takes a second
+npm run test:e2e    # browser tests against a separate service with temporary data
+```
+
+The browser tests need ffmpeg and a Playwright Chromium (`npx playwright install chromium`).
+They never touch your scripts or exports. Without `pyaaf2` the AAF check is skipped.
 
 ## Roadmap
 

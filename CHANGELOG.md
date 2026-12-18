@@ -10,6 +10,11 @@
   all tracks the same length to the sample, AAF read back.
 - Setup installs `pyaaf2` (MIT). Without it the export still writes the WAVs.
 
+**Tests**
+- `npm test` runs typecheck, build, unit tests and the browser tests; GitHub runs it on every push.
+- Unit tests for the export timeline (sample positions, reading-time gaps, tracks, passages used twice).
+- Browser tests start their own service with temporary data, so real scripts and exports stay untouched.
+
 ## 2026-12-12
 
 **New look**
