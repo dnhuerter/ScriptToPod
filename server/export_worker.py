@@ -27,6 +27,7 @@ import hashlib
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -89,9 +90,38 @@ def probe(ff: str, path: str) -> dict:
     }
 
 
+class _WavRead(wave.Wave_read):
+    """wave.Wave_read that also reads WAVE_FORMAT_EXTENSIBLE PCM, which ffmpeg writes for
+    24-bit audio. Python reads that itself from 3.12 on; the Whisper venv may be 3.11."""
+
+    def _read_fmt_chunk(self, chunk):
+        head = chunk.read(16)
+        try:
+            tag, self._nchannels, self._framerate, _, _, bits = struct.unpack_from("<HHLLHH", head)
+        except struct.error:
+            raise EOFError from None
+        if tag == 0xFFFE:  # extensible: the real format is the first two bytes of the sub-format GUID
+            ext = chunk.read(24)
+            if len(ext) < 10:
+                raise EOFError
+            tag = struct.unpack_from("<H", ext, 8)[0]
+        if tag != 1:
+            raise wave.Error(f"unknown format: {tag!r}")
+        self._sampwidth = (bits + 7) // 8
+        if not self._sampwidth or not self._nchannels:
+            raise wave.Error("bad sample width or channel count")
+        self._framesize = self._nchannels * self._sampwidth
+        self._comptype = "NONE"
+        self._compname = "not compressed"
+
+
+def open_wav(path) -> wave.Wave_read:
+    return wave.open(str(path), "rb") if sys.version_info >= (3, 12) else _WavRead(str(path))
+
+
 def wav_params(path: Path):
     try:
-        with wave.open(str(path), "rb") as w:
+        with open_wav(path) as w:
             return w.getframerate(), w.getsampwidth(), w.getnchannels(), w.getnframes()
     except Exception:
         return None
@@ -111,7 +141,7 @@ def convert(ff: str, src: str, dest: Path, channels: int) -> None:
 
 def pcm_hash(path: Path) -> str:
     h = hashlib.sha1()
-    with wave.open(str(path), "rb") as w:
+    with open_wav(path) as w:
         while True:
             b = w.readframes(RATE * 10)
             if not b:
@@ -128,75 +158,14 @@ def to_stereo(data: bytes) -> bytes:
     return bytes(out)
 
 
-# ---------- plan ----------
-def build(plan: dict) -> dict:
-    ff = plan["ffmpeg"]
-    out = Path(plan["out"])
-    title = plan.get("title") or "Rough cut"
-    items = plan["items"]
-    clips = [it for it in items if it.get("type") == "clip"]
-    if not clips:
-        raise ValueError("The script contains no clips yet. Drag passages from a recording into it first.")
-    out.mkdir(parents=True, exist_ok=True)
-    media = out / ".media"
-    media.mkdir(exist_ok=True)
+# ---------- timeline (pure, unit-tested in tests/test_export_worker.py) ----------
+def timeline(items: list, srcs: dict):
+    """Place the script on the timeline, in samples. Pure: no files are read or written.
+
+    srcs maps a source path to {"name", "channels", "frames"} (frames = decoded length).
+    Returns (events, texts, lanes, lane_keys, total, warnings).
+    """
     warnings: list[str] = []
-    checks: dict[str, str] = {}
-
-    # sources, in order of first use
-    step("Reading recordings")
-    srcs: dict[str, dict] = {}
-    for it in clips:
-        if it["source"] in srcs:
-            continue
-        if not Path(it["source"]).is_file():
-            raise ValueError(f"Recording not found: {it.get('name') or Path(it['source']).name}")
-        info = probe(ff, it["source"])
-        info["channels"] = min(2, max(1, info["channels"]))
-        srcs[it["source"]] = {"name": it.get("name") or Path(it["source"]).name, "path": it["source"], **info}
-
-    need = sum((s["declared"] or 0) * RATE * WIDTH * s["channels"] for s in srcs.values()) * 2.2
-    free = shutil.disk_usage(out).free
-    if need + SPARE > free:
-        raise ValueError(f"Not enough disk space: the export needs about {need / 1024**3:.1f} GB, "
-                         f"{free / 1024**3:.1f} GB are free.")
-
-    for i, s in enumerate(srcs.values(), 1):
-        step(f"Converting recording {i} of {len(srcs)}: {s['name']}")
-        s["wav"] = media / f"{i:02d}.wav"
-        convert(ff, s["path"], s["wav"], s["channels"])
-        s["frames"] = wav_params(s["wav"])[3]
-        s["decoded"] = s["frames"] / RATE
-
-    # drift: header length vs what actually decodes, and resampling
-    drift = []
-    for s in srcs.values():
-        if s["declared"] is not None and abs(s["declared"] - s["decoded"]) > DRIFT_WARN:
-            diff = s["decoded"] - s["declared"]
-            drift.append(s["name"])
-            warnings.append(
-                f"Drift: {s['name']} says it is {hms(s['declared'])} long but decodes to {hms(s['decoded'])} "
-                f"({diff:+.3f} s). Players that trust the header can drift by up to that much towards the end. "
-                "The export uses the decoded audio, the same as the transcript.")
-    resampled = [f"{s['name']} ({s['rate']} Hz)" for s in srcs.values() if s["rate"] != RATE]
-    checks["drift"] = (f"warning: {len(drift)} recording(s) with a length mismatch" if drift
-                       else "ok: every recording decodes to its stated length")
-    if resampled:
-        checks["sample_rate"] = "converted to 48 kHz, sample-exact: " + ", ".join(resampled)
-    else:
-        checks["sample_rate"] = "ok: every recording is 48 kHz"
-
-    # duplicates: the same audio under two names
-    step("Checking for duplicates")
-    by_hash: dict[str, list[str]] = {}
-    for s in srcs.values():
-        s["hash"] = pcm_hash(s["wav"])
-        by_hash.setdefault(s["hash"], []).append(s["name"])
-    same = [names for names in by_hash.values() if len(names) > 1]
-    for names in same:
-        warnings.append("Duplicate recording: " + " and ".join(names) + " contain exactly the same audio.")
-
-    # events on the timeline
     events = []  # {pos, length, source, start, lane, clip}
     texts = []  # moderation gaps
     lanes: dict[tuple, dict] = {}
@@ -236,8 +205,12 @@ def build(plan: dict) -> dict:
     lane_keys = sorted(lanes, key=lambda k: (list(srcs).index(k[0]), k[1] or ""))
     for n, k in enumerate(lane_keys, 1):
         lanes[k]["no"] = n
+    return events, texts, lanes, lane_keys, total, warnings
 
-    # duplicates: the same passage used twice in the script
+
+def find_repeats(events: list, srcs: dict):
+    """Pairs of clips that use at least REPEAT_MIN seconds of the same recording."""
+    warnings: list[str] = []
     repeats = []
     for i, e in enumerate(events):
         for f in events[i + 1 :]:
@@ -253,6 +226,87 @@ def build(plan: dict) -> dict:
                     f"Used twice: clip {e['clip']} and clip {f['clip']} share {ov / RATE:.1f} s of "
                     f"{srcs[e['source']]['name']} (from {hms(max(e['start'], f['start']) / RATE, False)}). "
                     f"\u201c{short(f['text'], 50)}\u201d")
+    return repeats, warnings
+
+
+# ---------- plan ----------
+def build(plan: dict) -> dict:
+    ff = plan["ffmpeg"]
+    out = Path(plan["out"])
+    title = plan.get("title") or "Rough cut"
+    items = plan["items"]
+    clips = [it for it in items if it.get("type") == "clip"]
+    if not clips:
+        raise ValueError("The script contains no clips yet. Drag passages from a recording into it first.")
+    out.mkdir(parents=True, exist_ok=True)
+    media = out / ".media"
+    media.mkdir(exist_ok=True)
+    warnings: list[str] = []
+    checks: dict[str, str] = {}
+
+    # sources, in order of first use
+    step("Reading recordings")
+    srcs: dict[str, dict] = {}
+    for it in clips:
+        if it["source"] in srcs:
+            continue
+        if not Path(it["source"]).is_file():
+            raise ValueError(f"Recording not found: {it.get('name') or Path(it['source']).name}")
+        info = probe(ff, it["source"])
+        info["channels"] = min(2, max(1, info["channels"]))
+        srcs[it["source"]] = {"name": it.get("name") or Path(it["source"]).name, "path": it["source"], **info}
+
+    need = sum((s["declared"] or 0) * RATE * WIDTH * s["channels"] for s in srcs.values()) * 2.2
+    free = shutil.disk_usage(out).free
+    if need + SPARE > free:
+        raise ValueError(f"Not enough disk space: the export needs about {need / 1024**3:.1f} GB, "
+                         f"{free / 1024**3:.1f} GB are free.")
+
+    for i, s in enumerate(srcs.values(), 1):
+        step(f"Converting recording {i} of {len(srcs)}: {s['name']}")
+        s["wav"] = media / f"{i:02d}.wav"
+        convert(ff, s["path"], s["wav"], s["channels"])
+        params = wav_params(s["wav"])
+        if not params:
+            raise ValueError(f"Could not read the converted audio of {s['name']}.")
+        s["frames"] = params[3]
+        s["decoded"] = s["frames"] / RATE
+
+    # drift: header length vs what actually decodes, and resampling
+    drift = []
+    for s in srcs.values():
+        if s["declared"] is not None and abs(s["declared"] - s["decoded"]) > DRIFT_WARN:
+            diff = s["decoded"] - s["declared"]
+            drift.append(s["name"])
+            warnings.append(
+                f"Drift: {s['name']} says it is {hms(s['declared'])} long but decodes to {hms(s['decoded'])} "
+                f"({diff:+.3f} s). Players that trust the header can drift by up to that much towards the end. "
+                "The export uses the decoded audio, the same as the transcript.")
+    resampled = [f"{s['name']} ({s['rate']} Hz)" for s in srcs.values() if s["rate"] != RATE]
+    checks["drift"] = (f"warning: {len(drift)} recording(s) with a length mismatch" if drift
+                       else "ok: every recording decodes to its stated length")
+    if resampled:
+        checks["sample_rate"] = "converted to 48 kHz, sample-exact: " + ", ".join(resampled)
+    else:
+        checks["sample_rate"] = "ok: every recording is 48 kHz"
+
+    # duplicates: the same audio under two names
+    step("Checking for duplicates")
+    by_hash: dict[str, list[str]] = {}
+    for s in srcs.values():
+        s["hash"] = pcm_hash(s["wav"])
+        by_hash.setdefault(s["hash"], []).append(s["name"])
+    same = [names for names in by_hash.values() if len(names) > 1]
+    for names in same:
+        warnings.append("Duplicate recording: " + " and ".join(names) + " contain exactly the same audio.")
+
+    # events on the timeline
+    events, texts, lanes, lane_keys, total, tl_warnings = timeline(items, srcs)
+    warnings += tl_warnings
+
+    # duplicates: the same passage used twice in the script
+    repeats, rp_warnings = find_repeats(events, srcs)
+    warnings += rp_warnings
     checks["duplicates"] = ("warning: " + "; ".join(
         x for x in [f"{len(repeats)} passage(s) used twice" if repeats else "",
                     f"{len(same)} duplicate recording(s)" if same else ""] if x)
@@ -269,7 +323,7 @@ def build(plan: dict) -> dict:
         lane = lanes[k]
         ch = lane["channels"]
         path = tracks_dir / f"{lane['no']:02d} {safe(lane['name'])}.wav"
-        with wave.open(str(path), "wb") as w, wave.open(str(srcs[lane["source"]]["wav"]), "rb") as r:
+        with wave.open(str(path), "wb") as w, open_wav(srcs[lane["source"]]["wav"]) as r:
             w.setparams((ch, WIDTH, RATE, 0, "NONE", "not compressed"))
             cur = 0
             for e in events:
@@ -291,7 +345,7 @@ def build(plan: dict) -> dict:
             cur = 0
             for e in events:
                 silence(w, (e["pos"] - cur) * 2)
-                r = readers.get(e["source"]) or readers.setdefault(e["source"], wave.open(str(srcs[e["source"]]["wav"]), "rb"))
+                r = readers.get(e["source"]) or readers.setdefault(e["source"], open_wav(srcs[e["source"]]["wav"]))
                 copy(r, w, e["start"], e["length"], stereo=srcs[e["source"]]["channels"] == 1)
                 cur = e["pos"] + e["length"]
             silence(w, (total - cur) * 2)
@@ -342,7 +396,7 @@ def build(plan: dict) -> dict:
         "files": files,
         "tracks": [{"no": lanes[k]["no"], "name": lanes[k]["name"], "file": lanes[k]["file"],
                     "channels": lanes[k]["channels"]} for k in lane_keys],
-        "clips": clip_no,
+        "clips": len(clips),
         "regions": len(events),
         "gaps": len(texts),
         "checks": checks,

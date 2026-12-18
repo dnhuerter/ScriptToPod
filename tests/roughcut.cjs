@@ -1,17 +1,20 @@
-// Rough cut export end to end with the demo episode. Needs the local service on :8790.
-// Run: node tests/roughcut.cjs   (PLAYWRIGHT=/path/to/playwright CHROME=/path/to/chrome SHOT=out.png)
+// Rough cut export end to end with the demo episode.
+// Run it with `npm run test:e2e`, which starts a separate service with temporary data.
+// By hand: node tests/roughcut.cjs   (STP_URL=http://127.0.0.1:8790/ PLAYWRIGHT=... CHROME=... SHOT=out.png)
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const AUDIO = path.resolve(__dirname, '../examples/demo/audio');
+const URL = process.env.STP_URL || 'http://127.0.0.1:8790/';
 let failed = 0;
 const ok = (name, cond, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  · ' + extra : ''}`); if (!cond) failed++; };
+const skip = (name, why) => console.log(`SKIP  ${name}  · ${why}`);
 
 (async () => {
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: process.env.SHOT ? 2 : 1 });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('http://127.0.0.1:8790/'); await p.waitForTimeout(1000);
+  await p.goto(URL); await p.waitForTimeout(1000);
   if (await p.evaluate(() => document.body.classList.contains('srcFull'))) await p.keyboard.press('Escape');
 
   // a fresh script: text, a clip with an inner cut, text, a second recording, a passage used twice
@@ -46,16 +49,19 @@ const ok = (name, cond, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'} 
   ok('summary counts 3 clips and 2 tracks', /3 clips · 2 tracks/.test(text), text.slice(0, 80));
   ok('flags the passage used twice', /Used twice: clip 1 and clip 3/.test(text));
   ok('tracks are in sync', /exactly \d+ samples/.test(text));
-  ok('AAF written', /\.aaf/.test(text));
+  // Without pyaaf2 the export still writes tracks, mix and cut list and says the AAF is missing.
+  const noAaf = /No AAF written/.test(text);
+  if (noAaf) skip('AAF written', 'pyaaf2 is not installed for the export');
+  else ok('AAF written', /\.aaf/.test(text));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
 
-  const res = await p.evaluate(async () => {
-    const r = await fetch('/api/health'); return (await r.json()).home;
+  const exportsDir = await p.evaluate(async () => {
+    const h = await (await fetch('/api/health')).json(); return h.exports || h.home + '/exports';
   });
-  const dirs = fs.readdirSync(path.join(res, 'exports')).map((d) => path.join(res, 'exports', d)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+  const dirs = fs.readdirSync(exportsDir).map((d) => path.join(exportsDir, d)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
   const latest = dirs[0];
   const files = fs.readdirSync(latest);
-  ok('folder holds AAF, mix, cut list, tracks', files.some((f) => f.endsWith('.aaf')) && files.some((f) => f.endsWith('Mix.wav')) && files.includes('Cut list.txt') && files.includes('Tracks'), files.join(', '));
+  ok(noAaf ? 'folder holds mix, cut list, tracks' : 'folder holds AAF, mix, cut list, tracks', (noAaf || files.some((f) => f.endsWith('.aaf'))) && files.some((f) => f.endsWith('Mix.wav')) && files.includes('Cut list.txt') && files.includes('Tracks'), files.join(', '));
   ok('no leftovers', !files.some((f) => f.startsWith('.')), files.join(', '));
   const cut = fs.readFileSync(path.join(latest, 'Cut list.txt'), 'utf8');
   ok('heading is not spoken', !/Cold open/.test(cut));

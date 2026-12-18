@@ -4,9 +4,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "npm run typecheck && npm run build && npm run test:unit && npm run test:e2e",
+    "test:unit": "python3 -m unittest discover -s tests -p \"test_*.py\"",
+    "test:e2e": "node tests/run.cjs"
   },
   "devDependencies": {
+    "playwright": "^1.63.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vite-plugin-singlefile": "^2.3.4"

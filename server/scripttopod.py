@@ -27,9 +27,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # the ScriptToPod folder
 APP = ROOT / "app" / "index.html"
-DATA = ROOT / "data"  # app state (scripts, markers); not the recordings
+# The tests point these at a temporary folder, so they never touch real scripts or exports.
+DATA = Path(os.environ.get("SCRIPTTOPOD_DATA") or ROOT / "data")  # app state (scripts, markers); not the recordings
 CACHE = DATA / "cache"
-EXPORTS = ROOT / "exports"  # rough cuts for the audio editor
+EXPORTS = Path(os.environ.get("SCRIPTTOPOD_EXPORTS") or ROOT / "exports")  # rough cuts for the audio editor
 HOST, PORT = "127.0.0.1", int(os.environ.get("SCRIPTTOPOD_PORT", "8790"))
 AUDIO_EXT = {".wav", ".wave", ".mp3", ".m4a", ".aac", ".aif", ".aiff", ".flac", ".ogg", ".opus", ".mp4", ".mov"}
 PEAKS = 4000  # overview resolution: points across the whole recording
@@ -536,7 +537,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.fail("Not found", 404)
                 return self.send_file(f, "image/" + ("jpeg" if f.suffix.lower() in (".jpg", ".jpeg") else f.suffix.lower()[1:]))
             if u.path == "/api/health":
-                return self.send_json({"ok": True, "whisper": bool(whisper_cmd()), "ffmpeg": bool(ffmpeg()), "roots": [str(r) for r in roots()], "home": str(ROOT)})
+                return self.send_json({"ok": True, "whisper": bool(whisper_cmd()), "ffmpeg": bool(ffmpeg()), "roots": [str(r) for r in roots()], "home": str(ROOT), "exports": str(EXPORTS)})
             if u.path == "/api/state":
                 return self.send_json(read_json(DATA / "state.json", None))
             if u.path == "/api/list":
