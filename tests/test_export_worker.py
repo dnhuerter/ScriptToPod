@@ -2,7 +2,9 @@
 
     python3 -m unittest discover -s tests -p "test_*.py"
 """
+import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -107,6 +109,29 @@ class Repeats(unittest.TestCase):
     def test_other_recording_or_same_clip_is_not_flagged(self):
         repeats, _ = self.run_repeats([clip(A, (0.0, 2.0), (0.0, 2.0)), clip(B, (0.0, 2.0))], A=10, B=10)
         self.assertEqual(repeats, [])
+
+
+def extensible_wav(path, channels=1, rate=48000, frames=480):
+    """A 24-bit WAVE_FORMAT_EXTENSIBLE file, the kind ffmpeg writes for 24-bit PCM."""
+    width = 3
+    pcm_guid = struct.pack("<H", 1) + bytes.fromhex("000000001000800000aa00389b71")
+    fmt = struct.pack("<HHLLHHHHL", 0xFFFE, channels, rate, rate * channels * width, channels * width, 24,
+                      22, 24, 4 if channels == 1 else 3) + pcm_guid
+    data = bytes(frames * channels * width)
+    body = b"WAVE" + b"fmt " + struct.pack("<L", len(fmt)) + fmt + b"data" + struct.pack("<L", len(data)) + data
+    Path(path).write_bytes(b"RIFF" + struct.pack("<L", len(body)) + body)
+
+
+class WavReading(unittest.TestCase):
+    def test_reads_24_bit_extensible_wav_on_every_python(self):
+        with tempfile.TemporaryDirectory() as d:
+            for ch in (1, 2):
+                f = Path(d) / f"x{ch}.wav"
+                extensible_wav(f, channels=ch)
+                with ew._WavRead(str(f)) as w:  # the fallback itself, whatever this Python is
+                    self.assertEqual((w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()),
+                                     (ch, 3, 48000, 480))
+                self.assertEqual(ew.wav_params(f), (48000, 3, ch, 480))
 
 
 class Helpers(unittest.TestCase):

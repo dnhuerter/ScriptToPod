@@ -27,6 +27,7 @@ import hashlib
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -89,9 +90,38 @@ def probe(ff: str, path: str) -> dict:
     }
 
 
+class _WavRead(wave.Wave_read):
+    """wave.Wave_read that also reads WAVE_FORMAT_EXTENSIBLE PCM, which ffmpeg writes for
+    24-bit audio. Python reads that itself from 3.12 on; the Whisper venv may be 3.11."""
+
+    def _read_fmt_chunk(self, chunk):
+        head = chunk.read(16)
+        try:
+            tag, self._nchannels, self._framerate, _, _, bits = struct.unpack_from("<HHLLHH", head)
+        except struct.error:
+            raise EOFError from None
+        if tag == 0xFFFE:  # extensible: the real format is the first two bytes of the sub-format GUID
+            ext = chunk.read(24)
+            if len(ext) < 10:
+                raise EOFError
+            tag = struct.unpack_from("<H", ext, 8)[0]
+        if tag != 1:
+            raise wave.Error(f"unknown format: {tag!r}")
+        self._sampwidth = (bits + 7) // 8
+        if not self._sampwidth or not self._nchannels:
+            raise wave.Error("bad sample width or channel count")
+        self._framesize = self._nchannels * self._sampwidth
+        self._comptype = "NONE"
+        self._compname = "not compressed"
+
+
+def open_wav(path) -> wave.Wave_read:
+    return wave.open(str(path), "rb") if sys.version_info >= (3, 12) else _WavRead(str(path))
+
+
 def wav_params(path: Path):
     try:
-        with wave.open(str(path), "rb") as w:
+        with open_wav(path) as w:
             return w.getframerate(), w.getsampwidth(), w.getnchannels(), w.getnframes()
     except Exception:
         return None
@@ -111,7 +141,7 @@ def convert(ff: str, src: str, dest: Path, channels: int) -> None:
 
 def pcm_hash(path: Path) -> str:
     h = hashlib.sha1()
-    with wave.open(str(path), "rb") as w:
+    with open_wav(path) as w:
         while True:
             b = w.readframes(RATE * 10)
             if not b:
@@ -236,7 +266,10 @@ def build(plan: dict) -> dict:
         step(f"Converting recording {i} of {len(srcs)}: {s['name']}")
         s["wav"] = media / f"{i:02d}.wav"
         convert(ff, s["path"], s["wav"], s["channels"])
-        s["frames"] = wav_params(s["wav"])[3]
+        params = wav_params(s["wav"])
+        if not params:
+            raise ValueError(f"Could not read the converted audio of {s['name']}.")
+        s["frames"] = params[3]
         s["decoded"] = s["frames"] / RATE
 
     # drift: header length vs what actually decodes, and resampling
@@ -290,7 +323,7 @@ def build(plan: dict) -> dict:
         lane = lanes[k]
         ch = lane["channels"]
         path = tracks_dir / f"{lane['no']:02d} {safe(lane['name'])}.wav"
-        with wave.open(str(path), "wb") as w, wave.open(str(srcs[lane["source"]]["wav"]), "rb") as r:
+        with wave.open(str(path), "wb") as w, open_wav(srcs[lane["source"]]["wav"]) as r:
             w.setparams((ch, WIDTH, RATE, 0, "NONE", "not compressed"))
             cur = 0
             for e in events:
@@ -312,7 +345,7 @@ def build(plan: dict) -> dict:
             cur = 0
             for e in events:
                 silence(w, (e["pos"] - cur) * 2)
-                r = readers.get(e["source"]) or readers.setdefault(e["source"], wave.open(str(srcs[e["source"]]["wav"]), "rb"))
+                r = readers.get(e["source"]) or readers.setdefault(e["source"], open_wav(srcs[e["source"]]["wav"]))
                 copy(r, w, e["start"], e["length"], stereo=srcs[e["source"]]["channels"] == 1)
                 cur = e["pos"] + e["length"]
             silence(w, (total - cur) * 2)
