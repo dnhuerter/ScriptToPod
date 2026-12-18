@@ -72,7 +72,11 @@ export const api = {
     call(`/api/markers`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path, markers }) }),
   transcribe: (path: string) =>
     call<{ job: string }>(`/api/transcribe`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }) }),
-  job: (id: string) => call<{ state: string; error?: string; started?: number }>(`/api/jobs/${id}`),
+  job: (id: string) => call<{ state: string; error?: string; started?: number; step?: string; result?: unknown }>(`/api/jobs/${id}`),
+  exportRoughCut: (title: string, items: unknown[]) =>
+    call<{ job: string }>(`/api/export`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, items }) }),
+  reveal: (path: string) =>
+    call(`/api/reveal`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }) }),
   search: (folder: string, q: string) =>
     call<{ hits: { path: string; name: string; t: number; text: string }[]; scanned: number; more?: boolean }>(`/api/search?path=${encodeURIComponent(folder)}&q=${encodeURIComponent(q)}`),
   queue: (folder: string) => call<QueueStatus>(`/api/queue?path=${encodeURIComponent(folder)}`),

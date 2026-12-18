@@ -597,3 +597,24 @@ body:not(.noSidebar) .logoCorner { background: var(--fill); }
 .appMarkBtn { margin: 0 0 0 -9px; } /* logo sits right of the wordmark, close to it */
 .wordmarkSvg { display: block; color: var(--ink, #1f1e1b); overflow: visible; }
 .top .wordmark { display: flex; align-items: center; }
+
+/* ---------- rough cut export ---------- */
+.rcSheet { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(240, 238, 230, 0.7); backdrop-filter: blur(2px); }
+.rcCard { width: min(560px, calc(100vw - 48px)); max-height: calc(100vh - 80px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 50px rgba(20, 20, 19, 0.14); padding: 22px 26px 24px; }
+.rcHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line-2); padding-bottom: 12px; margin-bottom: 14px; }
+.rcHead h3 { margin: 0; font: 600 19px/1.3 var(--sans); letter-spacing: -0.01em; }
+.rcClose { font-size: 22px; line-height: 1; color: var(--ink-3); padding: 0 4px; }
+.rcClose:hover { color: var(--ink); }
+.rcStep { margin: 6px 0; color: var(--ink-2); font: 16px/1.5 var(--serif); }
+.rcError { margin: 6px 0; color: #a3402a; font: 15px/1.5 var(--serif); }
+.rcSummary { margin: 0 0 10px; font: 15px/1.4 var(--mono); color: var(--ink-2); }
+.rcFiles, .rcChecks, .rcWarn ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.rcFiles li { padding: 5px 0; border-bottom: 1px solid var(--line-2); font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
+.rcChecks li { padding: 3px 0 3px 18px; position: relative; font-size: 14px; color: var(--ink-2); }
+.rcChecks li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: #7d9a6f; }
+.rcChecks li.warn::before { background: var(--accent); }
+.rcChecks b { color: var(--ink); font-weight: 600; margin-right: 4px; }
+.rcWarn { border-left: 2px solid var(--accent); padding: 2px 0 2px 14px; margin: 0 0 16px; }
+.rcWarn p { margin: 0 0 6px; font-weight: 600; font-size: 14px; }
+.rcWarn li { font: 14px/1.45 var(--serif); color: var(--ink-2); margin-bottom: 6px; }
+.rcActions { display: flex; justify-content: flex-end; gap: 10px; }

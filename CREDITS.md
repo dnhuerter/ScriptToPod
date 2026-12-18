@@ -20,3 +20,7 @@ Hanken Grotesk, Source Serif 4 and IBM Plex Mono, all under the SIL Open Font Li
 ## Logo and wordmark
 
 Drawn for ScriptToPod (`src/tiles.ts`, `assets/logo.svg`).
+
+## Libraries for the audio export
+
+[pyaaf2](https://github.com/markreidvfx/pyaaf2) (MIT) writes the AAF. ffmpeg converts recordings to 48 kHz WAV.

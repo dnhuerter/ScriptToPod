@@ -16,7 +16,7 @@ PY=${PYTHON:-python3}
 echo "== Creating .venv with $($PY --version)"
 [ -d .venv ] || $PY -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install openai-whisper imageio-ffmpeg certifi
+.venv/bin/python -m pip install openai-whisper imageio-ffmpeg certifi pyaaf2
 
 if [ "$1" = "--speakers" ]; then
   echo "== Speaker detection (optional)"
