@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent  # the ScriptToPod folder
 APP = ROOT / "app" / "index.html"
 DATA = ROOT / "data"  # app state (scripts, markers); not the recordings
 CACHE = DATA / "cache"
+EXPORTS = ROOT / "exports"  # rough cuts for the audio editor
 HOST, PORT = "127.0.0.1", int(os.environ.get("SCRIPTTOPOD_PORT", "8790"))
 AUDIO_EXT = {".wav", ".wave", ".mp3", ".m4a", ".aac", ".aif", ".aiff", ".flac", ".ogg", ".opus", ".mp4", ".mov"}
 PEAKS = 4000  # overview resolution: points across the whole recording
@@ -312,6 +313,74 @@ def transcribe(p: Path, job: str) -> None:
         jobs[job].update(state, finished=time.time())
 
 
+# ---------- rough cut export (AAF + track WAVs, see export_worker.py) ----------
+_export_py: str | None = None
+
+
+def export_python() -> str:
+    """A Python that has pyaaf2: the Whisper venv, ./.venv, or this one. Falls back to the
+    first that exists; the worker then writes the WAVs and says that the AAF is missing."""
+    global _export_py
+    if _export_py:
+        return _export_py
+    setup = whisper_setup()
+    cands = [setup["python"] if setup else None, str(ROOT / ".venv" / "bin" / "python"), sys.executable]
+    cands = [c for c in dict.fromkeys(cands) if c and os.path.exists(c)]
+    for c in cands:
+        try:
+            if subprocess.run([c, "-c", "import aaf2"], capture_output=True, timeout=30).returncode == 0:
+                _export_py = c
+                return c
+        except Exception:  # noqa: BLE001
+            continue
+    return cands[0]
+
+
+def export_folder(title: str) -> Path:
+    name = re.sub(r"\s*:\s*", " - ", title or "Rough cut")
+    name = re.sub(r'[\\/*?"<>|\x00-\x1f]+', "-", name).strip(" .")[:80] or "Rough cut"
+    base = EXPORTS / f"{name} {time.strftime('%Y-%m-%d %H.%M')}"
+    p, n = base, 2
+    while p.exists():
+        p, n = Path(f"{base} ({n})"), n + 1
+    return p
+
+
+def run_export(plan: dict, job: str) -> None:
+    out = Path(plan["out"])
+    state: dict = {}
+    try:
+        out.mkdir(parents=True)
+        (out / ".plan.json").write_text(json.dumps(plan, ensure_ascii=False), "utf-8")
+        proc = subprocess.Popen([export_python(), str(ROOT / "server" / "export_worker.py"), str(out / ".plan.json")],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        last = ""
+        for line in proc.stdout:
+            line = line.strip()
+            if line.startswith("STEP "):
+                with jobs_lock:
+                    jobs[job]["step"] = line[5:]
+            elif line:
+                last = line
+        proc.wait()
+        res = out / ".result.json"
+        if proc.returncode or not res.exists():
+            raise RuntimeError((last[6:] if last.startswith("ERROR ") else last) or "Export failed")
+        state = {"state": "done", "result": json.loads(res.read_text("utf-8"))}
+        res.unlink(missing_ok=True)
+        (out / ".plan.json").unlink(missing_ok=True)
+    except Exception as e:  # noqa: BLE001
+        state = {"state": "error", "error": str(e)}
+        print(f"Export failed: {e}", flush=True)
+        try:  # leave no half-finished export folder behind
+            if out.exists() and not (out / "export.json").exists():
+                shutil.rmtree(out)
+        except OSError:
+            pass
+    with jobs_lock:
+        jobs[job].update(state, finished=time.time())
+
+
 # ---------- folder queue: transcribe whole project folders, one file after another ----------
 QUEUE = DATA / "queue.json"
 queue_lock = threading.Lock()
@@ -583,6 +652,33 @@ class Handler(BaseHTTPRequestHandler):
                     cfg["roots"] = [*(cfg.get("roots") or [str(Path.home())]), str(p)]
                     write_json(DATA / "config.json", cfg)
                 return self.send_json({"path": str(p)})
+            if u.path == "/api/export":
+                v = self.body_json()
+                items = v.get("items") or []
+                for it in items:
+                    if it.get("type") == "clip":
+                        p = Path(it.get("source", "")).resolve()
+                        if not allowed(p) or not p.is_file():
+                            return self.fail(f"Recording not found: {it.get('name') or p.name}", 404)
+                        it["source"] = str(p)
+                ff = ffmpeg()
+                if not ff:
+                    return self.fail("The export needs ffmpeg. Run 'Setup ScriptToPod.command' once.", 409)
+                title = str(v.get("title") or "Rough cut")
+                plan = {"title": title, "out": str(export_folder(title)), "ffmpeg": ff, "items": items}
+                job = hashlib.sha1(f"export{time.time()}".encode()).hexdigest()[:12]
+                with jobs_lock:
+                    jobs[job] = {"state": "running", "kind": "export", "started": time.time(), "step": "Starting"}
+                threading.Thread(target=run_export, args=(plan, job), daemon=True).start()
+                return self.send_json({"job": job})
+            if u.path == "/api/reveal":
+                p = Path(self.body_json().get("path", "")).resolve()
+                if not (p == EXPORTS or EXPORTS.resolve() in p.parents) or not p.exists():
+                    return self.fail("Not found", 404)
+                if sys.platform != "darwin":
+                    return self.fail("Show in Finder is available on macOS only", 501)
+                subprocess.run(["open", "-R", str(p)], timeout=20)
+                return self.send_json({"ok": True})
             if u.path == "/api/transcribe":
                 v = self.body_json()
                 p = Path(v.get("path", "")).resolve()

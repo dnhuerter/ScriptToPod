@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-18
+
+**Rough cut for the audio editor**
+- Export → Rough cut writes an AAF (recordings embedded in full, one track per recording and
+  speaker), one WAV per track, a mix WAV and a cut list into `exports/`.
+- Text between clips becomes a gap of its reading time; inner cuts of a clip follow each other.
+- Checks: passages used twice, duplicate recordings, drift between stated and decoded length,
+  all tracks the same length to the sample, AAF read back.
+- Setup installs `pyaaf2` (MIT). Without it the export still writes the WAVs.
+
 ## 2026-12-12
 
 **New look**

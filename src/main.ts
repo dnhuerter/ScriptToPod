@@ -9,6 +9,7 @@ import { api, detect, health } from "./api";
 import { parts, playItems, stopPlayback, active as playbackActive, type PlayItem } from "./audio";
 import { searchTranscripts, importRecordings, initSources, pauseSources, refreshUsed, toggleSources } from "./sources";
 import { logo, glyph, wordmark } from "./tiles";
+import { exportRoughCut } from "./roughcut";
 
 // ---------- helpers ----------
 const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -100,7 +101,7 @@ $("#app").innerHTML = `
         <div class="menu up" id="exportMenu" role="menu" hidden>
           <button role="menuitem" data-export="html">${icon.download}Script for Word (.html)</button>
           <button role="menuitem" data-export="txt">${icon.download}Plain text (.txt)</button>
-          <p class="menuNote">Audio export follows later.</p>
+          <button role="menuitem" data-export="aaf">${icon.download}Rough cut for the audio editor (AAF + WAV)</button>
         </div>
       </div>
     </div>
@@ -688,6 +689,11 @@ exportMenu.addEventListener("click", (e) => {
   const s = active();
   if (!b || !s) return;
   const name = s.title.replace(/[\\/:*?"<>|]+/g, "-");
+  if (b.dataset.export === "aaf") {
+    closeMenus();
+    if (!health) return toast("Start the ScriptToPod service to export audio");
+    return exportRoughCut(s.title, editor, toast);
+  }
   if (b.dataset.export === "html") {
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(s.title)}</title></head><body><h1>${esc(s.title)}</h1>${editor.getHTML()}</body></html>`;
     download(`${name}.html`, html, "text/html");

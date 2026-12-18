@@ -57,13 +57,26 @@ Most of the time you work with both side panels closed: just the page.
 | ![Drag into the script](docs/5-drag-into-script.png) **Drag the selection into the script.** It becomes a playable clip. | ![Stretch a clip](docs/6-stretch-clip.png) **Pull a clip's handles** to open it wider or tighter, with the waveform to guide you. |
 | ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder. | ![Scripts](docs/8-scripts.png) **Your scripts and their outline** live in the left panel (⌘\\). |
 
-## Where it is going: a rough cut for the audio editor
+## A rough cut for the audio editor
 
-The idea behind ScriptToPod is that the editorial team does the first cut in text. Once the
-script and its clips are in place, you will be able to **export everything as AAF** and hand it
-to the audio editor. They open it in their DAW and start from a rough cut in which every
-passage is already placed and trimmed, instead of from a folder of raw files.
-*AAF export is planned, not built yet (see the roadmap).*
+The editorial team does the first cut in text. Once the script and its clips are in place,
+choose **Export → Rough cut for the audio editor**. ScriptToPod writes a folder with:
+
+- **an AAF** for Pro Tools, Logic, Nuendo, Resolve and others. Every clip is placed and trimmed,
+  each recording (and each speaker in it) has its own track, and the recordings are embedded in
+  full, so the audio editor can pull both edges of every clip open.
+- **one WAV per track**, all starting at 00:00:00 and exactly the same length, for any DAW that
+  does not read AAF.
+- **a mix WAV** of the whole rough cut to listen through.
+- **a cut list** with every clip's source and in/out times, and the checks below.
+
+Script text between clips becomes silence of its reading time (150 words per minute), so the host
+lines can be recorded into the gaps. Headings are not counted. Before writing anything, the export
+checks for **passages used twice** and **duplicate recordings** (the same audio under two names),
+and for **drift**: recordings whose stated length differs from what actually decodes. Everything
+is converted to 48 kHz / 24-bit sample-exact, and all positions are whole samples, so tracks
+cannot slide against each other. At the end it reads the AAF back and confirms that every track,
+the mix and the AAF have the same length.
 
 Search will become **semantic**: ask for "the moment he talks about being afraid" and find it,
 even if those words were never said, across languages too. *Today the search matches the words
@@ -73,8 +86,9 @@ that were said; semantic search is planned.*
 
 Be aware of these gaps before you rely on it:
 
-- **No audio export yet.** You can listen to the rough cut in the app, but you cannot render it
-  to a WAV or hand it to a DAW yet.
+- **The AAF has only been checked by reading it back,** not yet by opening it in every DAW. Try
+  it in yours with a short script first. Recordings recorded on separate devices are not
+  aligned against each other.
 - **No AI voice yet.** Missing host lines are not spoken yet (planned: local Qwen3-TTS, clearly
   labelled as an AI voice).
 - **Speaker names are not automatic yet.** Speakers appear as "Speaker 1 / 2" when the transcript
@@ -129,7 +143,7 @@ python3 server/scripttopod.py
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: the AAF rough cut for the audio editor, speaker names and semantic search.
+See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: speaker names, semantic search and Word-like writing.
 
 ## License
 

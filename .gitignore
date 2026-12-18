@@ -8,6 +8,7 @@ __pycache__/
 
 # local data, models and media (never commit)
 data/
+exports/
 models/
 *.wav
 *.mp3
